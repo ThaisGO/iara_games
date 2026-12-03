@@ -244,7 +244,12 @@
     }
 
     chips.forEach((chip) => chip.addEventListener("click", () => applyFilter(chip.dataset.filter)));
-    document.querySelector("[data-clear-filters]")?.addEventListener("click", () => applyFilter("todos"));
+    // "Ver todos os jogos" do estado vazio também limpa o texto da busca
+    document.querySelector("[data-clear-filters]")?.addEventListener("click", () => {
+        const busca = document.getElementById("busca");
+        if (busca) busca.value = "";
+        applyFilter("todos");
+    });
 
     // Cards de categoria filtram a vitrine em vez de levar a uma página vazia
     document.querySelectorAll("[data-category-filter]").forEach((link) => {
@@ -257,29 +262,59 @@
     const form = document.querySelector("[data-search]");
     const input = document.getElementById("busca");
     const list = document.getElementById("busca-sugestoes");
+    const panel = document.querySelector("[data-search-panel]");
+    const seeAll = document.querySelector("[data-search-all]");
+
+    // Iniciais da miniatura ("Estúdio Moringa" → "EM")
+    const initials = (name) =>
+        name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
+
+    const countLabel = (n) => (n === 1 ? "1 jogo" : `${n} jogos`);
 
     // Índice montado a partir dos próprios cards e categorias da página
     const index = [];
+    const studios = new Map();
+
     cards.forEach((card) => {
         const link = card.querySelector(".game-card__link");
+        const [studio = "", city = ""] = (card.querySelector(".game-card__studio")?.textContent ?? "")
+            .split("·")
+            .map((part) => part.trim());
+        const genre = card.querySelector(".game-card__category")?.textContent.trim() ?? "";
+
         index.push({
+            kind: "jogo",
             type: "Jogos",
             label: link.textContent.trim(),
-            detail: card.querySelector(".game-card__studio")?.textContent.trim() ?? "",
+            detail: [genre, studio, city].filter(Boolean).join(" · "),
+            image: card.querySelector(".game-card__image img")?.getAttribute("src"),
+            price: card.querySelector(".game-card__price")?.textContent.trim() ?? "",
             href: link.getAttribute("href"),
         });
-    });
-    cards.forEach((card) => {
-        const studio = card.querySelector(".game-card__studio")?.textContent.split("·")[0].trim();
+
         if (studio) {
-            index.push({ type: "Estúdios", label: studio, detail: card.querySelector(".game-card__link").textContent.trim(), query: studio });
+            const entry = studios.get(studio) ?? { city, games: 0 };
+            entry.games++;
+            studios.set(studio, entry);
         }
     });
+
+    studios.forEach(({ city, games }, studio) => {
+        index.push({
+            kind: "estudio",
+            type: "Estúdios",
+            label: studio,
+            detail: [city, countLabel(games)].filter(Boolean).join(" · "),
+            query: studio,
+        });
+    });
+
     document.querySelectorAll("[data-category-filter]").forEach((link) => {
         index.push({
-            type: "Categorias",
+            kind: "categoria",
+            type: "Categorias e coleções",
             label: link.querySelector("h3").textContent.trim(),
-            detail: link.querySelector(".category-card__count")?.textContent.trim() ?? "",
+            detail: ["Categoria", link.querySelector(".category-card__count")?.textContent.trim()].filter(Boolean).join(" · "),
             filter: link.dataset.categoryFilter,
         });
     });
@@ -287,9 +322,83 @@
     let activeIndex = -1;
     let results = [];
 
+    // Escreve o texto destacando o trecho buscado, sem diferenciar acentos
+    // nem maiúsculas ("ser" destaca "Ser" em "Sertão Profundo")
+    const fold = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+    function writeWithMatch(el, text, q) {
+        const chars = [...text];
+        const positions = []; // posição no texto comparável → caractere original
+        let comparable = "";
+        chars.forEach((char, i) => {
+            const folded = fold(char);
+            for (let k = 0; k < folded.length; k++) positions.push(i);
+            comparable += folded;
+        });
+
+        const at = q ? comparable.indexOf(q) : -1;
+        if (at < 0) {
+            el.textContent = text;
+            return;
+        }
+
+        const start = positions[at];
+        const end = positions[at + q.length - 1] + 1;
+        const mark = document.createElement("mark");
+        mark.className = "search-suggestions__match";
+        mark.textContent = chars.slice(start, end).join("");
+        el.append(chars.slice(0, start).join(""), mark, chars.slice(end).join(""));
+    }
+
+    function buildOption(item, i, q) {
+        const option = document.createElement("div");
+        option.className = "search-suggestions__item";
+        option.id = `busca-opcao-${i}`;
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", "false");
+
+        // Miniatura: capa do jogo, iniciais do estúdio ou # da categoria
+        const thumb = document.createElement("span");
+        thumb.className = `search-suggestions__thumb search-suggestions__thumb--${item.kind}`;
+        thumb.setAttribute("aria-hidden", "true");
+        if (item.image) {
+            const img = document.createElement("img");
+            img.src = item.image;
+            img.alt = "";
+            thumb.append(img);
+        } else {
+            thumb.textContent = item.kind === "categoria" ? "#" : initials(item.label);
+        }
+
+        const text = document.createElement("span");
+        text.className = "search-suggestions__text";
+        const label = document.createElement("span");
+        label.className = "search-suggestions__label";
+        writeWithMatch(label, item.label, q);
+        const detail = document.createElement("span");
+        detail.className = "search-suggestions__detail";
+        writeWithMatch(detail, item.detail, q);
+        text.append(label, detail);
+
+        option.append(thumb, text);
+
+        if (item.price) {
+            const price = document.createElement("span");
+            price.className = "search-suggestions__price";
+            price.textContent = item.price;
+            option.append(price);
+        }
+
+        option.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            choose(i);
+        });
+        return option;
+    }
+
     function closeList() {
-        if (!list) return;
-        list.hidden = true;
+        if (!panel) return;
+        panel.hidden = true;
         input.setAttribute("aria-expanded", "false");
         input.removeAttribute("aria-activedescendant");
         activeIndex = -1;
@@ -306,6 +415,7 @@
         }
 
         results = index.filter((item) => normalize(`${item.label} ${item.detail}`).includes(q)).slice(0, 8);
+        seeAll.querySelector("[data-search-term]").textContent = input.value.trim();
 
         if (results.length === 0) {
             const none = document.createElement("p");
@@ -323,27 +433,15 @@
                     list.append(heading);
                     lastType = item.type;
                 }
-                const option = document.createElement("div");
-                option.className = "search-suggestions__item";
-                option.id = `busca-opcao-${i}`;
-                option.setAttribute("role", "option");
-                option.setAttribute("aria-selected", "false");
-                option.innerHTML = `<span class="search-suggestions__label"></span><span class="search-suggestions__detail"></span>`;
-                option.querySelector(".search-suggestions__label").textContent = item.label;
-                option.querySelector(".search-suggestions__detail").textContent = item.detail;
-                option.addEventListener("mousedown", (e) => {
-                    e.preventDefault();
-                    choose(i);
-                });
-                list.append(option);
+                list.append(buildOption(item, i, q));
             });
         }
 
-        list.hidden = false;
+        panel.hidden = false;
         input.setAttribute("aria-expanded", "true");
     }
 
-    function highlight(i) {
+    function setActive(i) {
         const options = list.querySelectorAll("[role=option]");
         options.forEach((o, n) => o.setAttribute("aria-selected", String(n === i)));
         activeIndex = i;
@@ -374,7 +472,7 @@
         }
     }
 
-    if (form && input && list) {
+    if (form && input && list && panel && seeAll) {
         input.addEventListener("input", renderList);
         input.addEventListener("focus", () => input.value && renderList());
         input.addEventListener("blur", closeList);
@@ -383,25 +481,33 @@
             const count = list.querySelectorAll("[role=option]").length;
             if (e.key === "ArrowDown" && count) {
                 e.preventDefault();
-                highlight((activeIndex + 1) % count);
+                setActive((activeIndex + 1) % count);
             } else if (e.key === "ArrowUp" && count) {
                 e.preventDefault();
-                highlight((activeIndex - 1 + count) % count);
+                setActive((activeIndex - 1 + count) % count);
             } else if (e.key === "Escape") {
                 closeList();
             }
         });
 
-        // Enter: abre a sugestão destacada ou filtra a vitrine pelo texto
-        form.addEventListener("submit", (e) => {
-            e.preventDefault();
-            if (activeIndex >= 0) {
-                choose(activeIndex);
-                return;
-            }
+        // Filtra a vitrine pelo texto digitado
+        function showAll() {
             closeList();
             applyFilter("todos", input.value);
             goToShowcase();
+        }
+
+        // "Ver todos os resultados": type="button" para o Enter do campo não
+        // disparar um clique nele. O mousedown mantém o foco no campo, senão
+        // o painel fecharia antes do clique.
+        seeAll.addEventListener("mousedown", (e) => e.preventDefault());
+        seeAll.addEventListener("click", showAll);
+
+        // Enter: abre a sugestão destacada ou mostra todos os resultados
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (activeIndex >= 0) choose(activeIndex);
+            else showAll();
         });
 
         // Limpar o campo (x do input type=search) mostra tudo de novo

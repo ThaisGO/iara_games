@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="./build/css/main.css">
+
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="public/images/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="public/images/apple-touch-icon.png">
+
+    <title>Passo de Frevo | Iara Games</title>
+</head>
+
+<body>
+
+    <div class="d-flex min-vh-100">
+
+        <!-- SIDEBAR -->
+        <aside class="offcanvas-lg offcanvas-start app-sidebar flex-shrink-0" tabindex="-1" id="sidebarMenu"
+            aria-label="Menu principal">
+
+            <!-- Cabeçalho visível somente no mobile -->
+            <div class="offcanvas-header d-lg-none d-flex justify-content-center align-items-center">
+                <a href="index.html" class="topbar-mobile-brand">
+                    <img src="./public/images/logo.png" alt="Logo da Iara Games nas cores branca e amarelo"
+                        class="logo">
+                </a>
+
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                    data-bs-target="#sidebarMenu" aria-label="Fechar menu"></button>
+            </div>
+
+            <!-- Conteúdo da sidebar -->
+            <div class="offcanvas-body d-flex flex-column">
+
+                <a href="index.html" class="sidebar-brand d-none d-lg-flex">
+                    <img src="./public/images/logo.png" alt="Logo da Iara Games nas cores branca e amarelo"
+                        class="logo">
+                </a>
+
+                <nav class="sidebar-nav">
+
+                    <a href="index.html" class="sidebar-link">
+                        <span class="sidebar-icon icon-inicio" aria-hidden="true"></span>
+                        <span>Início</span>
+                    </a>
+
+                    <a href="index.html#sobre" class="sidebar-link">
+                        <span class="sidebar-icon icon-sobre" aria-hidden="true"></span>
+                        <span>Sobre Nós</span>
+                    </a>
+
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
+                        <span class="sidebar-icon icon-lancamentos" aria-hidden="true"></span>
+                        <span>Lançamentos</span>
+                        <span class="sidebar-badge">Em breve</span>
+                    </a>
+
+                    <a href="breve.html" class="sidebar-link active" aria-current="true">
+                        <span class="sidebar-icon icon-loja" aria-hidden="true"></span>
+                        <span>Loja</span>
+                    </a>
+
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
+                        <span class="sidebar-icon icon-promocoes" aria-hidden="true"></span>
+                        <span>Promoções</span>
+                        <span class="sidebar-badge">Em breve</span>
+                    </a>
+
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
+                        <span class="sidebar-icon icon-curadores" aria-hidden="true"></span>
+                        <span>Curadores</span>
+                        <span class="sidebar-badge">Em breve</span>
+                    </a>
+
+                    <a href="breve.html" class="sidebar-link">
+                        <span class="sidebar-icon icon-categorias" aria-hidden="true"></span>
+                        <span>Categorias</span>
+                    </a>
+
+                    <div class="sidebar-divider"></div>
+
+                    <div class="sidebar-profile d-flex d-lg-none">
+                        <img src="./public/images/avatar-usuario.png" alt="Foto do usuário">
+                        <div class="d-flex flex-column gap-2">
+                            <span>Olá, Iara Gamer!</span>
+                            <button class="btn btn-outline-primary btn-sm">Ver perfil</button>
+                        </div>
+                    </div>
+
+                    <a href="breve.html" class="sidebar-link">
+                        <span class="sidebar-icon icon-meus-jogos" aria-hidden="true"></span>
+                        <span>Meus jogos</span>
+                    </a>
+
+                    <a href="breve.html" class="sidebar-link">
+                        <span class="sidebar-icon icon-desejos" aria-hidden="true"></span>
+                        <span>Lista de desejos</span>
+                    </a>
+
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
+                        <span class="sidebar-icon icon-conquistas" aria-hidden="true"></span>
+                        <span>Conquistas</span>
+                        <span class="sidebar-badge">Em breve</span>
+                    </a>
+
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
+                        <span class="sidebar-icon icon-forum" aria-hidden="true"></span>
+                        <span>Fórum</span>
+                        <span class="sidebar-badge">Em breve</span>
+                    </a>
+
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
+                        <span class="sidebar-icon icon-suporte" aria-hidden="true"></span>
+                        <span>Suporte</span>
+                        <span class="sidebar-badge">Em breve</span>
+                    </a>
+
+                </nav>
+
+                <div class="sidebar-footer d-none d-lg-flex">
+                    <img src="./public/images/footer-iara.webp"
+                        alt="Imagem de uma mulher indígena dentro da água em formato minimalista nas cores verde e amarelo"
+                        class="sidebar-footer-image">
+
+                    <div class="sidebar-social">
+                        <a href="#" class="sidebar-social-link" aria-label="Instagram da Iara Games">
+                            <span class="ui-icon icon-chat" aria-hidden="true"></span>
+                        </a>
+                        <a href="breve.html" class="sidebar-social-link" aria-label="Comunidade">
+                            <span class="ui-icon icon-forum" aria-hidden="true"></span>
+                        </a>
+                        <a href="breve.html" class="sidebar-social-link" aria-label="Novidades">
+                            <span class="ui-icon icon-lancamentos" aria-hidden="true"></span>
+                        </a>
+                    </div>
+
+                    <p class="sidebar-copyright">
+                        © 2026 Iara Games<br>
+                        Todos os direitos reservados
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+
+        <!-- ÁREA PRINCIPAL -->
+        <div class="flex-grow-1 min-w-0 d-flex flex-column">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+                <div class="container d-flex align-items-center">
+
+                    <div class="topbar-left d-flex align-items-center flex-grow-1">
+
+                        <button class="btn sidebar-toggle d-lg-none" type="button" data-bs-toggle="offcanvas"
+                            data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Abrir menu">
+                            <span class="ui-icon icon-menu" aria-hidden="true"></span>
+                        </button>
+
+                        <div class="topbar-search d-flex align-items-center">
+                            <span class="ui-icon icon-search" aria-hidden="true"></span>
+                            <input type="search" placeholder="Buscar jogos, estúdios e mais..."
+                                aria-label="Buscar jogos">
+                        </div>
+
+                    </div>
+
+                    <div class="d-none d-lg-flex">
+                        <div class="topbar-actions d-flex align-items-center">
+                            <a href="#" class="topbar-icon" aria-label="Carrinho">
+                                <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                            </a>
+
+                            <a href="#" class="topbar-icon" aria-label="Notificações">
+                                <span class="ui-icon icon-notification" aria-hidden="true"></span>
+                            </a>
+
+                            <a href="login.html" class="topbar-profile" aria-label="Sua conta">
+                                <span class="topbar-profile-avatar">
+                                    <span class="ui-icon icon-profile" aria-hidden="true"></span>
+                                </span>
+                                <span class="ui-icon icon-chevron-down" aria-hidden="true"></span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </header>
+
+            <!-- CONTEÚDO -->
+            <main class="flex-grow-1">
+                <div class="container game-details">
+
+                    <!-- APRESENTAÇÃO DO JOGO -->
+                    <section class="game-intro" aria-labelledby="game-title">
+
+                        <nav aria-label="Você está em">
+                            <ol class="breadcrumb game-breadcrumb">
+                                <li class="breadcrumb-item"><a href="index.html#escolhas">Loja</a></li>
+                                <li class="breadcrumb-item"><a href="index.html#escolhas">Indie</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">Passo de Frevo</li>
+                            </ol>
+                        </nav>
+
+                        <div class="game-intro__heading">
+                            <h1 id="game-title" class="game-intro__title">Passo de Frevo</h1>
+                            <span class="game-badge">Feito no Brasil</span>
+                        </div>
+
+                        <p class="game-intro__subtitle">
+                            Um jogo de ritmo pelas ladeiras de Olinda, no compasso do frevo.
+                        </p>
+
+                    </section>
+
+                    <!-- ARTE E COMPRA -->
+                    <div class="game-showcase">
+
+                        <!-- Arte de divulgação (foto livre, com crédito) -->
+                        <figure class="game-art game-art--foto">
+                            <img src="public/images/passo-de-frevo-arte.webp" class="game-art__image"
+                                alt="Casario e igrejas de Olinda entre árvores, com o mar ao fundo">
+
+                            <div class="game-art__overlay" aria-hidden="true"></div>
+
+                            <div class="game-art__signature" aria-hidden="true">
+                                <p class="game-art__name">Passo de Frevo</p>
+                                <p class="game-art__tagline">No compasso das ladeiras</p>
+                            </div>
+
+                            <figcaption class="game-art__caption">
+                                Imagem ilustrativa · Foto:
+                                <a href="https://commons.wikimedia.org/wiki/File:Centro_Hist%C3%B3rico_de_Olinda_-_Pernambuco.jpg" target="_blank" rel="noopener">Prefeitura de Olinda</a>,
+                                <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a>, via Wikimedia Commons
+                            </figcaption>
+
+                            <ul class="game-tags" aria-label="Gêneros">
+                                <li class="game-tag">Indie</li>
+                                <li class="game-tag">Ritmo</li>
+                                <li class="game-tag">Música</li>
+                                <li class="game-tag">Grátis</li>
+                            </ul>
+                        </figure>
+
+                        <!-- Compra -->
+                        <section class="game-buy" aria-labelledby="buy-title">
+
+                            <p class="game-buy__eyebrow">Grátis para jogar</p>
+
+                            <h2 id="buy-title" class="game-buy__title">Pegue a sombrinha e caia no passo.</h2>
+
+                            <p class="game-buy__text">Suba as ladeiras de Olinda acompanhando a orquestra.</p>
+
+                            <div class="game-offer">
+                                <p class="game-offer__prices">
+                                    <span class="game-offer__price">Grátis</span>
+                                </p>
+                            </div>
+
+                            <button type="button" class="btn btn-iara-secondary w-100 game-buy__cart">
+                                Baixar grátis
+                                <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
+                            </button>
+
+                            <button type="button" class="btn btn-iara-ghost w-100 game-buy__wishlist"
+                                data-bs-toggle="button" aria-pressed="false">
+                                <span class="ui-icon icon-desejos" aria-hidden="true"></span>
+                                Lista de desejos
+                            </button>
+
+                            <p class="game-buy__note">Grátis na Iara Games, sem anúncios</p>
+
+                        </section>
+                    </div>
+
+                    <!-- SOBRE O JOGO -->
+                    <section class="game-section" aria-labelledby="about-title">
+
+                        <div class="game-section-heading">
+                            <img src="public/images/Flourish-l.svg" alt="" aria-hidden="true">
+                            <h2 id="about-title" class="game-section-heading__title">Sobre o jogo</h2>
+                        </div>
+
+                        <div class="game-about">
+                            <div class="game-about__story">
+                                <h3 class="game-about__title">O carnaval começa no seu teclado.</h3>
+
+                                <p class="game-about__text">
+                                    Passo de Frevo é um jogo de ritmo em que cada nota vira um passo. Acompanhe a orquestra, desvie da multidão e leve seu bloco até o alto da ladeira.
+                                </p>
+
+                                <p class="game-about__text">
+                                    As músicas foram gravadas com orquestras de frevo de Pernambuco, e novos blocos chegam a cada carnaval.
+                                </p>
+                            </div>
+
+                            <dl class="game-facts">
+                                <div>
+                                    <dt>Gênero</dt>
+                                    <dd>Indie</dd>
+                                </div>
+                                <div>
+                                    <dt>Estúdio</dt>
+                                    <dd>Ladeira Games · Olinda, PE</dd>
+                                </div>
+                                <div>
+                                    <dt>Universo</dt>
+                                    <dd>Carnaval de Olinda</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <ol class="game-features">
+                            <li class="game-feature">
+                                <span class="game-feature__number" aria-hidden="true">01</span>
+                                <h3 class="game-feature__title">Frevo de verdade</h3>
+                                <p class="game-feature__text">
+                                    Faixas gravadas por orquestras pernambucanas.
+                                </p>
+                            </li>
+
+                            <li class="game-feature">
+                                <span class="game-feature__number" aria-hidden="true">02</span>
+                                <h3 class="game-feature__title">Passos para aprender</h3>
+                                <p class="game-feature__text">
+                                    Tesoura, ferrolho e parafuso viram combos no jogo.
+                                </p>
+                            </li>
+
+                            <li class="game-feature">
+                                <span class="game-feature__number" aria-hidden="true">03</span>
+                                <h3 class="game-feature__title">Joga em qualquer lugar</h3>
+                                <p class="game-feature__text">
+                                    Leve, funciona até em computadores mais antigos.
+                                </p>
+                            </li>
+                        </ol>
+
+                    </section>
+
+                    <!-- REQUISITOS DO SISTEMA -->
+                    <section class="game-section" aria-labelledby="requirements-title">
+
+                        <div class="game-section-heading">
+                            <img src="public/images/Flourish-l.svg" alt="" aria-hidden="true">
+                            <h2 id="requirements-title" class="game-section-heading__title">Requisitos do sistema</h2>
+                        </div>
+
+                        <div class="game-requirements">
+                            <h3 class="game-requirements__title">Confira a compatibilidade antes de jogar</h3>
+
+                            <p class="game-requirements__text">
+                                Configuração mínima informada pelo estúdio Ladeira Games.
+                            </p>
+
+                            <dl class="game-requirements__list">
+                                <div>
+                                    <dt>Sistema operacional</dt>
+                                    <dd>Windows 10, macOS 12 ou Linux</dd>
+                                </div>
+                                <div>
+                                    <dt>Processador e memória</dt>
+                                    <dd>Intel Core i3 · 4 GB de RAM</dd>
+                                </div>
+                                <div>
+                                    <dt>Gráficos e armazenamento</dt>
+                                    <dd>Gráficos integrados · 1 GB livre</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                    </section>
+
+                    <!-- AVALIAÇÕES DA COMUNIDADE -->
+                    <section class="game-section" aria-labelledby="reviews-title">
+
+                        <div class="game-section-heading">
+                            <img src="public/images/Flourish-l.svg" alt="" aria-hidden="true">
+                            <h2 id="reviews-title" class="game-section-heading__title">Avaliações da comunidade</h2>
+                        </div>
+
+                        <div class="game-reviews">
+                            <div class="game-reviews__content">
+                                <span class="game-reviews__stars" aria-hidden="true">
+                                    <span class="ui-icon icon-star"></span>
+                                    <span class="ui-icon icon-star"></span>
+                                    <span class="ui-icon icon-star"></span>
+                                    <span class="ui-icon icon-star"></span>
+                                    <span class="ui-icon icon-star"></span>
+                                </span>
+
+                                <h3 class="game-reviews__title">Nota 4,7 de 5, com 2.031 avaliações.</h3>
+
+                                <p class="game-reviews__text">
+                                    Quem já jogou destaca as músicas e a energia do carnaval. Jogou também? Conte à comunidade o que achou.
+                                </p>
+                            </div>
+
+                            <a href="login.html" class="btn btn-iara-ghost game-reviews__action">
+                                Entrar para avaliar
+                            </a>
+                        </div>
+
+                    </section>
+
+                    <!-- VOCÊ TAMBÉM PODE GOSTAR -->
+                    <section class="game-section" aria-labelledby="related-title">
+
+                        <div class="game-section-heading">
+                            <img src="public/images/Flourish-l.svg" alt="" aria-hidden="true">
+                            <h2 id="related-title" class="game-section-heading__title">Você também pode gostar</h2>
+
+                            <a href="index.html#escolhas" class="games-section-link">
+                                Explorar a loja
+                                <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
+                            </a>
+                        </div>
+
+                        <div class="games-grid">
+
+                            <!-- Card 1 -->
+                            <a href="jogo-lencois.html" class="game-card-link">
+                                <article class="game-card">
+
+                                    <div class="game-card__image">
+                                        <img src="public/images/lencois.webp"
+                                            alt="Dunas brancas com uma lagoa de água da chuva">
+
+                                        <div class="game-card__image-overlay"></div>
+
+                                        <span class="game-card__category">Indie</span>
+
+                                        <h3 class="game-card__title">Lençóis</h3>
+                                    </div>
+
+                                    <div class="game-card__content">
+
+                                        <p class="game-card__studio">Duna Estúdio · São Luís, MA</p>
+
+                                        <div class="game-card__rating">
+                                            <span class="game-card__stars" aria-hidden="true">
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                            </span>
+                                            <span class="game-card__score" aria-hidden="true">4,6</span>
+                                            <span class="visually-hidden">Nota 4,6 de 5</span>
+                                        </div>
+
+                                        <div class="game-card__pricing">
+                                            <span class="game-card__price">R$ 24,90</span>
+                                        </div>
+
+                                    </div>
+
+                                </article>
+                            </a>
+
+                            <!-- Card 2 -->
+                            <a href="jogo-sertao-profundo.html" class="game-card-link">
+                                <article class="game-card">
+
+                                    <div class="game-card__image">
+                                        <img src="public/images/sertao-profundo.webp"
+                                            alt="Paisagem árida do sertão sob luz dourada">
+
+                                        <div class="game-card__image-overlay"></div>
+
+                                        <span class="game-card__category">RPG</span>
+
+                                        <h3 class="game-card__title">Sertão Profundo</h3>
+                                    </div>
+
+                                    <div class="game-card__content">
+
+                                        <p class="game-card__studio">Xaxado Games · Recife, PE</p>
+
+                                        <div class="game-card__rating">
+                                            <span class="game-card__stars" aria-hidden="true">
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                            </span>
+                                            <span class="game-card__score" aria-hidden="true">4,8</span>
+                                            <span class="visually-hidden">Nota 4,8 de 5</span>
+                                        </div>
+
+                                        <div class="game-card__pricing">
+                                            <span class="game-card__discount">-30%</span>
+                                            <span class="game-card__price">R$ 55,90</span>
+                                            <s class="game-card__old-price">
+                                                <span class="visually-hidden">Preço original: </span>R$ 79,90
+                                            </s>
+                                        </div>
+
+                                    </div>
+
+                                </article>
+                            </a>
+
+                            <!-- Card 3 -->
+                            <a href="jogo-vila-rica.html" class="game-card-link">
+                                <article class="game-card">
+
+                                    <div class="game-card__image">
+                                        <img src="public/images/vila-rica.webp"
+                                            alt="Igreja barroca de Ouro Preto com duas torres">
+
+                                        <div class="game-card__image-overlay"></div>
+
+                                        <span class="game-card__category">RPG</span>
+
+                                        <h3 class="game-card__title">Vila Rica</h3>
+                                    </div>
+
+                                    <div class="game-card__content">
+
+                                        <p class="game-card__studio">Oratório Games · Ouro Preto, MG</p>
+
+                                        <div class="game-card__rating">
+                                            <span class="game-card__stars" aria-hidden="true">
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star-empty"></span>
+                                            </span>
+                                            <span class="game-card__score" aria-hidden="true">4,4</span>
+                                            <span class="visually-hidden">Nota 4,4 de 5</span>
+                                        </div>
+
+                                        <div class="game-card__pricing">
+                                            <span class="game-card__price">R$ 59,90</span>
+                                        </div>
+
+                                    </div>
+
+                                </article>
+                            </a>
+
+                            <!-- Card 4 -->
+                            <a href="jogo-pantanal.html" class="game-card-link">
+                                <article class="game-card">
+
+                                    <div class="game-card__image">
+                                        <img src="public/images/pantanal.webp"
+                                            alt="Rio do Pantanal entre árvores ao entardecer">
+
+                                        <div class="game-card__image-overlay"></div>
+
+                                        <span class="game-card__category">Aventura</span>
+
+                                        <h3 class="game-card__title">Rastros do Pantanal</h3>
+                                    </div>
+
+                                    <div class="game-card__content">
+
+                                        <p class="game-card__studio">Alagado Interativo · Campo Grande, MS</p>
+
+                                        <div class="game-card__rating">
+                                            <span class="game-card__stars" aria-hidden="true">
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star"></span>
+                                                <span class="ui-icon icon-star-empty"></span>
+                                            </span>
+                                            <span class="game-card__score" aria-hidden="true">4,3</span>
+                                            <span class="visually-hidden">Nota 4,3 de 5</span>
+                                        </div>
+
+                                        <div class="game-card__pricing">
+                                            <span class="game-card__discount">-20%</span>
+                                            <span class="game-card__price">R$ 35,92</span>
+                                            <s class="game-card__old-price">
+                                                <span class="visually-hidden">Preço original: </span>R$ 44,90
+                                            </s>
+                                        </div>
+
+                                    </div>
+
+                                </article>
+                            </a>
+
+                        </div>
+                    </section>
+
+                </div>
+            </main>
+
+            <!-- PADRÃO + RODAPÉ -->
+            <div class="footer-pattern bg-pattern-indigena" aria-hidden="true"></div>
+
+            <footer class="footer">
+                <div class="footer-main">
+
+                    <!-- IDENTIDADE -->
+                    <div class="footer-brand">
+                        <img src="public/images/logo-footer.png" alt="Logo da Iara Games nas cores verde e amarelo"
+                            class="footer-logo">
+
+                        <p class="footer-description">
+                            Plataforma de descoberta de jogos digitais com identidade brasileira.
+                        </p>
+                    </div>
+
+                    <!-- PLATAFORMA -->
+                    <div>
+                        <h2 class="footer-heading">Plataforma</h2>
+
+                        <ul class="footer-links">
+                            <li><a href="index.html">Início</a></li>
+                            <li><a href="breve.html">Loja</a></li>
+                            <li><a href="breve.html">Lançamentos</a></li>
+                            <li><a href="breve.html">Promoções</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- COMUNIDADE -->
+                    <div>
+                        <h2 class="footer-heading">Comunidade</h2>
+
+                        <ul class="footer-links">
+                            <li><a href="breve.html">Fórum</a></li>
+                            <li><a href="breve.html">Curadores</a></li>
+                            <li><a href="breve.html">Avaliações</a></li>
+                            <li><a href="breve.html">Newsletter</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- EMPRESA -->
+                    <div>
+                        <h2 class="footer-heading">Empresa</h2>
+
+                        <ul class="footer-links">
+                            <li><a href="index.html#sobre">Sobre nós</a></li>
+                            <li><a href="breve.html">Contato</a></li>
+                            <li><a href="breve.html">Privacidade</a></li>
+                            <li><a href="breve.html">Termos</a></li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- CRÉDITOS -->
+                <div class="footer-bottom">
+                    <p>© 2026 Iara Games. Projeto acadêmico.</p>
+                    <p>Desenvolvido pela equipe Ananda · Thais · Vidal · Pâmela · Vinicius</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+
+</body>
+
+</html>

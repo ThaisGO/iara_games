@@ -60,7 +60,7 @@
                         <span>Sobre Nós</span>
                     </a>
 
-                    <a href="breve.html" class="sidebar-link">
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
                         <span class="sidebar-icon icon-lancamentos" aria-hidden="true"></span>
                         <span>Lançamentos</span>
                         <span class="sidebar-badge">Em breve</span>
@@ -69,16 +69,15 @@
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-loja" aria-hidden="true"></span>
                         <span>Loja</span>
-                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
-                    <a href="breve.html" class="sidebar-link">
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
                         <span class="sidebar-icon icon-promocoes" aria-hidden="true"></span>
                         <span>Promoções</span>
                         <span class="sidebar-badge">Em breve</span>
                     </a>
 
-                    <a href="breve.html" class="sidebar-link">
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
                         <span class="sidebar-icon icon-curadores" aria-hidden="true"></span>
                         <span>Curadores</span>
                         <span class="sidebar-badge">Em breve</span>
@@ -102,28 +101,26 @@
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-meus-jogos" aria-hidden="true"></span>
                         <span>Meus jogos</span>
-                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-desejos" aria-hidden="true"></span>
                         <span>Lista de desejos</span>
-                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
-                    <a href="breve.html" class="sidebar-link">
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
                         <span class="sidebar-icon icon-conquistas" aria-hidden="true"></span>
                         <span>Conquistas</span>
                         <span class="sidebar-badge">Em breve</span>
                     </a>
 
-                    <a href="breve.html" class="sidebar-link">
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
                         <span class="sidebar-icon icon-forum" aria-hidden="true"></span>
                         <span>Fórum</span>
                         <span class="sidebar-badge">Em breve</span>
                     </a>
 
-                    <a href="breve.html" class="sidebar-link">
+                    <a class="sidebar-link is-disabled" role="link" aria-disabled="true">
                         <span class="sidebar-icon icon-suporte" aria-hidden="true"></span>
                         <span>Suporte</span>
                         <span class="sidebar-badge">Em breve</span>
@@ -181,8 +178,21 @@
                                     aria-autocomplete="list">
                                 <kbd class="topbar-search-kbd d-none d-md-inline-flex" aria-hidden="true">/</kbd>
                             </div>
-                            <div class="search-suggestions" id="busca-sugestoes" role="listbox"
-                                aria-label="Sugestões de busca" hidden></div>
+                            <!-- Painel de sugestões: lista (listbox) + atalho para ver todos -->
+                            <div class="search-suggestions" data-search-panel hidden>
+                                <div class="search-suggestions__list" id="busca-sugestoes" role="listbox"
+                                    aria-label="Sugestões de busca"></div>
+
+                                <div class="search-suggestions__footer">
+                                    <button type="button" class="search-suggestions__all" data-search-all>
+                                        Ver todos os resultados para “<span data-search-term></span>”
+                                    </button>
+                                    <span class="search-suggestions__hint">
+                                        <span class="ui-icon icon-enter" aria-hidden="true"></span>
+                                        Enter abre · Esc fecha
+                                    </span>
+                                </div>
+                            </div>
                         </form>
 
                     </div>
@@ -354,7 +364,7 @@
                         </div>
 
                         <p class="games-status body-regular-sm text-caption mb-3" aria-live="polite" data-games-status>
-                            Mostrando 4 de 4 jogos
+                            Mostrando 8 de 8 jogos
                         </p>
 
                         <!-- Cards dos jogos -->
@@ -384,7 +394,7 @@
                                     </div>
 
                                     <h3 class="game-card__title">
-                                        <a href="breve.html" class="game-card__link">Correnteza</a>
+                                        <a href="jogo-correnteza.html" class="game-card__link">Correnteza</a>
                                     </h3>
                                 </div>
 
@@ -416,6 +426,7 @@
                                 </div>
 
                             </article>
+
                             <!-- Card 2 -->
                             <article class="game-card" data-game="sertao-profundo" data-genre="rpg"
                                 data-tags="promocao">
@@ -440,7 +451,7 @@
                                     </div>
 
                                     <h3 class="game-card__title">
-                                        <a href="breve.html" class="game-card__link">Sertão Profundo</a>
+                                        <a href="jogo-sertao-profundo.html" class="game-card__link">Sertão Profundo</a>
                                     </h3>
                                 </div>
 
@@ -472,6 +483,7 @@
                                 </div>
 
                             </article>
+
                             <!-- Card 3 -->
                             <article class="game-card" data-game="noite-de-neon" data-genre="acao"
                                 data-tags="gratis">
@@ -489,14 +501,14 @@
                                             aria-label="Favoritar Noite de Néon" data-favorite>
                                             <span class="ui-icon icon-desejos" aria-hidden="true"></span>
                                         </button>
-                                        <button type="button" class="game-card__action" aria-label="Baixar grátis: Noite de Néon"
+                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Noite de Néon"
                                             data-add-cart>
                                             <span class="ui-icon icon-cart" aria-hidden="true"></span>
                                         </button>
                                     </div>
 
                                     <h3 class="game-card__title">
-                                        <a href="breve.html" class="game-card__link">Noite de Néon</a>
+                                        <a href="jogo-noite-de-neon.html" class="game-card__link">Noite de Néon</a>
                                     </h3>
                                 </div>
 
@@ -524,6 +536,7 @@
                                 </div>
 
                             </article>
+
                             <!-- Card 4 -->
                             <article class="game-card" data-game="arquipelago" data-genre="estrategia"
                                 data-tags="promocao">
@@ -548,7 +561,7 @@
                                     </div>
 
                                     <h3 class="game-card__title">
-                                        <a href="breve.html" class="game-card__link">Arquipélago</a>
+                                        <a href="jogo-arquipelago.html" class="game-card__link">Arquipélago</a>
                                     </h3>
                                 </div>
 
@@ -580,6 +593,221 @@
                                 </div>
 
                             </article>
+
+                            <!-- Card 5 -->
+                            <article class="game-card" data-game="lencois" data-genre="indie">
+
+                                <div class="game-card__image">
+                                    <img src="public/images/lencois.webp" alt="Dunas brancas com uma lagoa de água da chuva" />
+
+                                    <div class="game-card__image-overlay"></div>
+
+                                    <span class="game-card__category">Indie</span>
+
+                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
+                                    <div class="game-card__actions">
+                                        <button type="button" class="game-card__action" aria-pressed="false"
+                                            aria-label="Favoritar Lençóis" data-favorite>
+                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Lençóis"
+                                            data-add-cart>
+                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+
+                                    <h3 class="game-card__title">
+                                        <a href="jogo-lencois.html" class="game-card__link">Lençóis</a>
+                                    </h3>
+                                </div>
+
+                                <div class="game-card__content">
+
+                                    <p class="game-card__studio">Duna Estúdio · São Luís, MA</p>
+
+                                    <div class="game-card__rating">
+                                        <span class="game-card__stars" aria-hidden="true">
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                        </span>
+                                        <span class="game-card__score">4,6</span>
+                                        <span class="game-card__reviews">(742 avaliações)</span>
+                                        <span class="visually-hidden">Nota 4,6 de 5, com 742 avaliações</span>
+                                    </div>
+
+                                    <div class="game-card__pricing">
+                                        <span class="game-card__price">R$ 24,90</span>
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- Card 6 -->
+                            <article class="game-card" data-game="passo-de-frevo" data-genre="indie"
+                                data-tags="gratis">
+
+                                <div class="game-card__image">
+                                    <img src="public/images/passo-de-frevo.webp" alt="Casario colorido de Olinda entre árvores" />
+
+                                    <div class="game-card__image-overlay"></div>
+
+                                    <span class="game-card__category">Indie</span>
+
+                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
+                                    <div class="game-card__actions">
+                                        <button type="button" class="game-card__action" aria-pressed="false"
+                                            aria-label="Favoritar Passo de Frevo" data-favorite>
+                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Passo de Frevo"
+                                            data-add-cart>
+                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+
+                                    <h3 class="game-card__title">
+                                        <a href="jogo-passo-de-frevo.html" class="game-card__link">Passo de Frevo</a>
+                                    </h3>
+                                </div>
+
+                                <div class="game-card__content">
+
+                                    <p class="game-card__studio">Ladeira Games · Olinda, PE</p>
+
+                                    <div class="game-card__rating">
+                                        <span class="game-card__stars" aria-hidden="true">
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                        </span>
+                                        <span class="game-card__score">4,7</span>
+                                        <span class="game-card__reviews">(2.031 avaliações)</span>
+                                        <span class="visually-hidden">Nota 4,7 de 5, com 2.031 avaliações</span>
+                                    </div>
+
+                                    <div class="game-card__pricing">
+                                        <span class="game-card__price game-card__price--free">Grátis</span>
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- Card 7 -->
+                            <article class="game-card" data-game="pantanal" data-genre="aventura"
+                                data-tags="promocao">
+
+                                <div class="game-card__image">
+                                    <img src="public/images/pantanal.webp" alt="Rio do Pantanal entre árvores ao entardecer" />
+
+                                    <div class="game-card__image-overlay"></div>
+
+                                    <span class="game-card__category">Aventura</span>
+
+                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
+                                    <div class="game-card__actions">
+                                        <button type="button" class="game-card__action" aria-pressed="false"
+                                            aria-label="Favoritar Rastros do Pantanal" data-favorite>
+                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Rastros do Pantanal"
+                                            data-add-cart>
+                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+
+                                    <h3 class="game-card__title">
+                                        <a href="jogo-pantanal.html" class="game-card__link">Rastros do Pantanal</a>
+                                    </h3>
+                                </div>
+
+                                <div class="game-card__content">
+
+                                    <p class="game-card__studio">Alagado Interativo · Campo Grande, MS</p>
+
+                                    <div class="game-card__rating">
+                                        <span class="game-card__stars" aria-hidden="true">
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star-empty" aria-hidden="true"></span>
+                                        </span>
+                                        <span class="game-card__score">4,3</span>
+                                        <span class="game-card__reviews">(205 avaliações)</span>
+                                        <span class="visually-hidden">Nota 4,3 de 5, com 205 avaliações</span>
+                                    </div>
+
+                                    <div class="game-card__pricing">
+                                        <span class="game-card__discount">-20%</span>
+                                        <span class="game-card__price">R$ 35,92</span>
+                                        <s class="game-card__old-price">
+                                            <span class="visually-hidden">Preço original: </span>R$ 44,90
+                                        </s>
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                            <!-- Card 8 -->
+                            <article class="game-card" data-game="vila-rica" data-genre="rpg">
+
+                                <div class="game-card__image">
+                                    <img src="public/images/vila-rica.webp" alt="Igreja barroca de Ouro Preto com duas torres" />
+
+                                    <div class="game-card__image-overlay"></div>
+
+                                    <span class="game-card__category">RPG</span>
+
+                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
+                                    <div class="game-card__actions">
+                                        <button type="button" class="game-card__action" aria-pressed="false"
+                                            aria-label="Favoritar Vila Rica" data-favorite>
+                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Vila Rica"
+                                            data-add-cart>
+                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+
+                                    <h3 class="game-card__title">
+                                        <a href="jogo-vila-rica.html" class="game-card__link">Vila Rica</a>
+                                    </h3>
+                                </div>
+
+                                <div class="game-card__content">
+
+                                    <p class="game-card__studio">Oratório Games · Ouro Preto, MG</p>
+
+                                    <div class="game-card__rating">
+                                        <span class="game-card__stars" aria-hidden="true">
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star-empty" aria-hidden="true"></span>
+                                        </span>
+                                        <span class="game-card__score">4,4</span>
+                                        <span class="game-card__reviews">(967 avaliações)</span>
+                                        <span class="visually-hidden">Nota 4,4 de 5, com 967 avaliações</span>
+                                    </div>
+
+                                    <div class="game-card__pricing">
+                                        <span class="game-card__price">R$ 59,90</span>
+                                    </div>
+
+                                </div>
+
+                            </article>
+
                         </div>
 
                         <!-- Estado vazio dos filtros -->

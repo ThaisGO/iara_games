@@ -69,7 +69,7 @@
         color 0.2s ease,
         background-color 0.2s ease;
 
-    &:hover {
+    &:hover:not(.is-disabled) {
         color: var(--action-secondary-default);
         background-color: var(--opacity-yellow-8);
         font-weight: var(--font-weight-semibold);
@@ -82,10 +82,42 @@
     }
 
     // No hover e no item ativo o ícone acompanha a cor do texto
-    &:hover .sidebar-icon,
+    &:hover:not(.is-disabled) .sidebar-icon,
     &.active .sidebar-icon {
         color: inherit;
     }
+
+    // Item desativado (recurso "Em breve"), como no Figma:
+    // ícone e texto a 50%, selo com cor cheia e sem reação ao hover.
+    // No HTML: <a class="sidebar-link is-disabled" role="link" aria-disabled="true"> sem href.
+    &.is-disabled {
+        cursor: default;
+
+        // Vence o a:hover global, que deixaria o texto verde
+        &:hover {
+            color: var(--text-body);
+        }
+
+        > :not(.sidebar-badge) {
+            opacity: 0.5;
+        }
+    }
+}
+
+// Selo "Em breve" dos itens desativados
+.sidebar-badge {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 2px 8px;
+
+    color: var(--brand-yellow-400);
+    background-color: var(--opacity-yellow-16);
+    border-radius: 999px;
+
+    font-size: var(--font-size-body-xs);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+    white-space: nowrap;
 }
 
 
@@ -251,6 +283,7 @@ $custom-icons: (
     desejos-filled: "desejos-filled.svg",
     eye: "eye.svg",
     eye-off: "eye-off.svg",
+    enter: "enter.svg",
 );
 
 @each $name, $file in $custom-icons {

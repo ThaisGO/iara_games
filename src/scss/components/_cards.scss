@@ -308,6 +308,8 @@
 // Com 1098px de largura útil cabem 4 cards de ~256px (medida do design)
 .games-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    // auto-fill mantém as colunas vazias: com um filtro que mostra só 1 ou 2
+    // jogos, cada card continua com a largura de uma coluna em vez de esticar
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
     gap: 24px;
 }
