@@ -157,3 +157,143 @@ header{
         width: 120px;
     }
 }
+
+// ==========================================
+// VALIDAÇÃO POR CAMPO E CONFIRMAÇÃO
+// ==========================================
+
+// Campo de senha com botão de mostrar/ocultar
+.password-field {
+    position: relative;
+
+    .form-control {
+        padding-right: 5.5rem; // espaço para o botão e o ícone de validação
+        background-position: right 3rem center;
+    }
+
+    // A mensagem de erro fica fora do wrapper; mostra quando o campo é inválido
+    &:has(.is-invalid) ~ .invalid-feedback {
+        display: block;
+    }
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    color: var(--text-caption);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+
+    &:hover {
+        color: var(--text-title-neutral);
+    }
+}
+
+// Lista de requisitos da senha
+.password-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+
+        color: var(--text-caption);
+        font-size: var(--font-size-body-xs);
+
+        // Marcador: círculo vazio ou check verde
+        &::before {
+            content: "";
+            width: 14px;
+            height: 14px;
+            border: 1.5px solid currentColor;
+            border-radius: 50%;
+        }
+
+        &.is-met {
+            color: var(--brand-green-400);
+
+            &::before {
+                border: 0;
+                background-color: currentColor;
+                mask: url("../../public/icons/check.svg") center / contain no-repeat;
+                -webkit-mask: url("../../public/icons/check.svg") center / contain no-repeat;
+            }
+        }
+    }
+}
+
+// Requisitos que faltam ficam em vermelho depois que a pessoa sai do campo
+.password-field:has(.is-invalid) ~ .password-rules li:not(.is-met) {
+    color: var(--bs-form-invalid-color);
+}
+
+// Confirmação no lugar do formulário
+.form-success {
+    padding: 32px 24px;
+
+    text-align: center;
+
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+
+    &:focus {
+        outline: none;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.form-success__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 56px;
+    height: 56px;
+    margin-bottom: 16px;
+
+    color: var(--neutral-gray-950);
+    background-color: var(--brand-green-400);
+    border-radius: 50%;
+
+    .ui-icon {
+        width: 28px;
+        height: 28px;
+    }
+}
+
+.form-success__coupon {
+    display: inline-block;
+    padding: 8px 16px;
+
+    color: var(--text-title-secondary);
+    background-color: var(--opacity-yellow-8);
+    border: 1px dashed var(--action-secondary-default);
+    border-radius: 8px;
+
+    &[hidden] {
+        display: none;
+    }
+}

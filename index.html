@@ -63,24 +63,28 @@
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-lancamentos" aria-hidden="true"></span>
                         <span>Lançamentos</span>
+                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-loja" aria-hidden="true"></span>
                         <span>Loja</span>
+                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-promocoes" aria-hidden="true"></span>
                         <span>Promoções</span>
+                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-curadores" aria-hidden="true"></span>
                         <span>Curadores</span>
+                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
-                    <a href="#" class="sidebar-link">
+                    <a href="#categorias" class="sidebar-link">
                         <span class="sidebar-icon icon-categorias" aria-hidden="true"></span>
                         <span>Categorias</span>
                     </a>
@@ -98,26 +102,31 @@
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-meus-jogos" aria-hidden="true"></span>
                         <span>Meus jogos</span>
+                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-desejos" aria-hidden="true"></span>
                         <span>Lista de desejos</span>
+                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-conquistas" aria-hidden="true"></span>
                         <span>Conquistas</span>
+                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-forum" aria-hidden="true"></span>
                         <span>Fórum</span>
+                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
                     <a href="breve.html" class="sidebar-link">
                         <span class="sidebar-icon icon-suporte" aria-hidden="true"></span>
                         <span>Suporte</span>
+                        <span class="sidebar-badge">Em breve</span>
                     </a>
 
                 </nav>
@@ -162,21 +171,31 @@
                             <span class="ui-icon icon-menu" aria-hidden="true"></span>
                         </button>
 
-                        <div class="topbar-search d-flex align-items-center">
-                            <span class="ui-icon icon-search" aria-hidden="true"></span>
-                            <input type="search" placeholder="Buscar jogos, estúdios e mais..."
-                                aria-label="Buscar jogos">
-                        </div>
+                        <!-- Busca com sugestões (atalho: tecla /) -->
+                        <form class="topbar-search-wrap" role="search" action="#escolhas" data-search>
+                            <div class="topbar-search d-flex align-items-center">
+                                <span class="ui-icon icon-search" aria-hidden="true"></span>
+                                <input type="search" id="busca" placeholder="Buscar jogos, estúdios e mais..."
+                                    aria-label="Buscar jogos, estúdios e categorias" autocomplete="off"
+                                    role="combobox" aria-expanded="false" aria-controls="busca-sugestoes"
+                                    aria-autocomplete="list">
+                                <kbd class="topbar-search-kbd d-none d-md-inline-flex" aria-hidden="true">/</kbd>
+                            </div>
+                            <div class="search-suggestions" id="busca-sugestoes" role="listbox"
+                                aria-label="Sugestões de busca" hidden></div>
+                        </form>
 
                     </div>
 
                     <div class="d-none d-lg-flex">
                         <div class="topbar-actions d-flex align-items-center">
-                            <a href="#" class="topbar-icon" aria-label="Carrinho">
+                            <a href="breve.html" class="topbar-icon position-relative" aria-label="Carrinho, 0 itens"
+                                data-cart-link>
                                 <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                                <span class="cart-count" data-cart-count hidden>0</span>
                             </a>
 
-                            <a href="#" class="topbar-icon" aria-label="Notificações">
+                            <a href="breve.html" class="topbar-icon" aria-label="Notificações (em breve)">
                                 <span class="ui-icon icon-notification" aria-hidden="true"></span>
                             </a>
 
@@ -196,40 +215,38 @@
             <main class="flex-grow-1">
                 <div class="container">
 
-                    <!-- BANNER DE DESCONTO -->
-                    <aside
-                        class="banner-bg-radial d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3 p-3 p-md-4 mb-5">
+                    <!-- AVISO DE BOAS-VINDAS (pode ser fechado) -->
+                    <aside class="welcome-banner banner-bg-radial d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3 p-3 p-md-4 mb-5"
+                        aria-label="Desconto de boas-vindas" data-welcome-banner>
 
-                        <!-- Selo e informações -->
                         <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3 gap-md-4">
                             <div class="discount-banner-offer flex-shrink-0 text-center px-3 py-2 rounded-3">
-                                <p class="body-semibold-xs mb-1">
-                                    Oferta por tempo limitado
-                                </p>
-
-                                <p class="mb-0">
-                                    50% OFF
-                                </p>
+                                <p class="body-semibold-xs mb-1">Novo por aqui?</p>
+                                <p class="mb-0">50% OFF</p>
                             </div>
 
                             <div>
-                                <h6 class="headlines-h6 text-title-neutral mb-2">
-                                    Os primeiros
-                                    <span class="text-title-secondary">100 usuários</span>
-                                    ganham 50% de desconto na primeira compra!
-                                </h6>
+                                <h2 class="headlines-h6 text-title-neutral mb-2">
+                                    Crie sua conta e ganhe
+                                    <span class="text-title-secondary">50% de desconto</span>
+                                    na primeira compra
+                                </h2>
 
                                 <p class="body-regular-xs text-body mb-0">
-                                    Cadastre-se agora e garanta seu desconto antes que as vagas acabem.
+                                    O cupom não expira. Crie a conta agora ou só quando for comprar.
                                 </p>
                             </div>
                         </div>
 
-                        <!-- Botão -->
-                        <a href="login.html" class="btn btn-iara-secondary">
-                            Quero me cadastrar
-                            <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
-                        </a>
+                        <div class="d-flex align-items-center gap-2 welcome-banner-actions">
+                            <a href="login.html" class="btn btn-iara-secondary flex-grow-1">
+                                Criar conta
+                                <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
+                            </a>
+                            <button type="button" class="btn-icon" aria-label="Fechar aviso" data-dismiss-banner>
+                                <span class="ui-icon icon-close" aria-hidden="true"></span>
+                            </button>
+                        </div>
 
                     </aside>
 
@@ -261,7 +278,7 @@
                                     </p>
 
                                     <div class="mt-4">
-                                        <a href="breve.html" class="btn btn-iara-secondary">
+                                        <a href="#escolhas" class="btn btn-iara-secondary">
                                             Explorar jogos
                                         </a>
                                     </div>
@@ -312,189 +329,269 @@
                         </div>
                     </section>
 
-                    <!-- DOBR ESCOLHAS DA IARA -->
-                    <section class="games-section">
+                    <!-- DOBRA ESCOLHAS DA IARA -->
+                    <section class="games-section" id="escolhas" aria-labelledby="escolhas-titulo">
 
                         <!-- Título da seção -->
-                        <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <img src="public/images/Flourish-l.svg" alt="" aria-hidden="true" />
 
-                            <div class="d-flex align-items-center gap-3">
-                                <img src="public/images/Flourish-l.svg" alt="" aria-hidden="true" />
+                            <h2 class="games-section-title" id="escolhas-titulo">Escolhas da Iara</h2>
 
-                                <h2 class="games-section-title">Escolhas da Iara</h2>
-
-                                <img src="public/images/Flourish-r.svg" alt="" aria-hidden="true" />
-                            </div>
-
-                            <a href="breve.html" class="games-section-link d-none d-lg-inline-flex">
-                                Ver todos
-                                <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
-                            </a>
-
+                            <img src="public/images/Flourish-r.svg" alt="" aria-hidden="true" />
                         </div>
+
+                        <!-- Filtros: atualizam a vitrine na hora -->
+                        <div class="filter-chips mb-4" role="group" aria-label="Filtrar jogos">
+                            <button type="button" class="filter-chip" data-filter="todos" aria-pressed="true">Todos</button>
+                            <button type="button" class="filter-chip" data-filter="aventura" aria-pressed="false">Aventura</button>
+                            <button type="button" class="filter-chip" data-filter="rpg" aria-pressed="false">RPG</button>
+                            <button type="button" class="filter-chip" data-filter="acao" aria-pressed="false">Ação</button>
+                            <button type="button" class="filter-chip" data-filter="estrategia" aria-pressed="false">Estratégia</button>
+                            <button type="button" class="filter-chip" data-filter="indie" aria-pressed="false">Indie</button>
+                            <button type="button" class="filter-chip" data-filter="gratis" aria-pressed="false">Grátis</button>
+                            <button type="button" class="filter-chip" data-filter="promocao" aria-pressed="false">Em promoção</button>
+                        </div>
+
+                        <p class="games-status body-regular-sm text-caption mb-3" aria-live="polite" data-games-status>
+                            Mostrando 4 de 4 jogos
+                        </p>
 
                         <!-- Cards dos jogos -->
                         <div class="games-grid">
 
                             <!-- Card 1 -->
-                            <a href="breve.html" class="game-card-link">
-                                <article class="game-card">
+                            <article class="game-card" data-game="correnteza" data-genre="aventura"
+                                data-tags="promocao">
 
-                                    <div class="game-card__image">
-                                        <img src="public/images/correnteza.webp"
-                                            alt="Cachoeira desaguando em um rio revolto" />
+                                <div class="game-card__image">
+                                    <img src="public/images/correnteza.webp" alt="Cachoeira desaguando em um rio revolto" />
 
-                                        <div class="game-card__image-overlay"></div>
+                                    <div class="game-card__image-overlay"></div>
 
-                                        <span class="game-card__category">Aventura</span>
+                                    <span class="game-card__category">Aventura</span>
 
-                                        <h3 class="game-card__title">Correnteza</h3>
+                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
+                                    <div class="game-card__actions">
+                                        <button type="button" class="game-card__action" aria-pressed="false"
+                                            aria-label="Favoritar Correnteza" data-favorite>
+                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Correnteza"
+                                            data-add-cart>
+                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                                        </button>
                                     </div>
 
-                                    <div class="game-card__content">
+                                    <h3 class="game-card__title">
+                                        <a href="breve.html" class="game-card__link">Correnteza</a>
+                                    </h3>
+                                </div>
 
-                                        <div class="game-card__rating" role="img" aria-label="4 de 5 estrelas">
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star-empty"></span>
-                                        </div>
+                                <div class="game-card__content">
 
-                                        <div class="game-card__pricing">
-                                            <span class="game-card__discount">-40%</span>
-                                            <span class="game-card__price">R$ 29,90</span>
-                                            <s class="game-card__old-price">
-                                                <span class="visually-hidden">Preço original: </span>R$ 49,90
-                                            </s>
-                                        </div>
+                                    <p class="game-card__studio">Estúdio Moringa · Belém, PA</p>
 
+                                    <div class="game-card__rating">
+                                        <span class="game-card__stars" aria-hidden="true">
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star-empty" aria-hidden="true"></span>
+                                        </span>
+                                        <span class="game-card__score">4,2</span>
+                                        <span class="game-card__reviews">(318 avaliações)</span>
+                                        <span class="visually-hidden">Nota 4,2 de 5, com 318 avaliações</span>
                                     </div>
 
-                                </article>
-                            </a>
+                                    <div class="game-card__pricing">
+                                        <span class="game-card__discount">-40%</span>
+                                        <span class="game-card__price">R$ 29,90</span>
+                                        <s class="game-card__old-price">
+                                            <span class="visually-hidden">Preço original: </span>R$ 49,90
+                                        </s>
+                                    </div>
 
+                                </div>
+
+                            </article>
                             <!-- Card 2 -->
-                            <a href="breve.html" class="game-card-link">
-                                <article class="game-card">
+                            <article class="game-card" data-game="sertao-profundo" data-genre="rpg"
+                                data-tags="promocao">
 
-                                    <div class="game-card__image">
-                                        <img src="public/images/sertao-profundo.webp"
-                                            alt="Paisagem árida do sertão sob luz dourada" />
+                                <div class="game-card__image">
+                                    <img src="public/images/sertao-profundo.webp" alt="Paisagem árida do sertão sob luz dourada" />
 
-                                        <div class="game-card__image-overlay"></div>
+                                    <div class="game-card__image-overlay"></div>
 
-                                        <span class="game-card__category">RPG</span>
+                                    <span class="game-card__category">RPG</span>
 
-                                        <h3 class="game-card__title">Sertão Profundo</h3>
+                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
+                                    <div class="game-card__actions">
+                                        <button type="button" class="game-card__action" aria-pressed="false"
+                                            aria-label="Favoritar Sertão Profundo" data-favorite>
+                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Sertão Profundo"
+                                            data-add-cart>
+                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                                        </button>
                                     </div>
 
-                                    <div class="game-card__content">
+                                    <h3 class="game-card__title">
+                                        <a href="breve.html" class="game-card__link">Sertão Profundo</a>
+                                    </h3>
+                                </div>
 
-                                        <div class="game-card__rating" role="img" aria-label="5 de 5 estrelas">
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                        </div>
+                                <div class="game-card__content">
 
-                                        <div class="game-card__pricing">
-                                            <span class="game-card__discount">-30%</span>
-                                            <span class="game-card__price">R$ 55,90</span>
-                                            <s class="game-card__old-price">
-                                                <span class="visually-hidden">Preço original: </span>R$ 79,90
-                                            </s>
-                                        </div>
+                                    <p class="game-card__studio">Xaxado Games · Recife, PE</p>
 
+                                    <div class="game-card__rating">
+                                        <span class="game-card__stars" aria-hidden="true">
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                        </span>
+                                        <span class="game-card__score">4,8</span>
+                                        <span class="game-card__reviews">(1.204 avaliações)</span>
+                                        <span class="visually-hidden">Nota 4,8 de 5, com 1.204 avaliações</span>
                                     </div>
 
-                                </article>
-                            </a>
+                                    <div class="game-card__pricing">
+                                        <span class="game-card__discount">-30%</span>
+                                        <span class="game-card__price">R$ 55,90</span>
+                                        <s class="game-card__old-price">
+                                            <span class="visually-hidden">Preço original: </span>R$ 79,90
+                                        </s>
+                                    </div>
 
+                                </div>
+
+                            </article>
                             <!-- Card 3 -->
-                            <a href="breve.html" class="game-card-link">
-                                <article class="game-card">
+                            <article class="game-card" data-game="noite-de-neon" data-genre="acao"
+                                data-tags="gratis">
 
-                                    <div class="game-card__image">
-                                        <img src="public/images/noite-neon.webp"
-                                            alt="Rua molhada à noite com luzes de néon" />
+                                <div class="game-card__image">
+                                    <img src="public/images/noite-neon.webp" alt="Rua molhada à noite com luzes de néon" />
 
-                                        <div class="game-card__image-overlay"></div>
+                                    <div class="game-card__image-overlay"></div>
 
-                                        <span class="game-card__category">Ação</span>
+                                    <span class="game-card__category">Ação</span>
 
-                                        <h3 class="game-card__title">Noite de Néon</h3>
+                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
+                                    <div class="game-card__actions">
+                                        <button type="button" class="game-card__action" aria-pressed="false"
+                                            aria-label="Favoritar Noite de Néon" data-favorite>
+                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="game-card__action" aria-label="Baixar grátis: Noite de Néon"
+                                            data-add-cart>
+                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                                        </button>
                                     </div>
 
-                                    <div class="game-card__content">
+                                    <h3 class="game-card__title">
+                                        <a href="breve.html" class="game-card__link">Noite de Néon</a>
+                                    </h3>
+                                </div>
 
-                                        <div class="game-card__rating" role="img" aria-label="4 de 5 estrelas">
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star-empty"></span>
-                                        </div>
+                                <div class="game-card__content">
 
-                                        <div class="game-card__pricing">
-                                            <span class="game-card__price game-card__price--free">Grátis</span>
-                                        </div>
+                                    <p class="game-card__studio">Garoa Studio · São Paulo, SP</p>
 
+                                    <div class="game-card__rating">
+                                        <span class="game-card__stars" aria-hidden="true">
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star-empty" aria-hidden="true"></span>
+                                        </span>
+                                        <span class="game-card__score">4,0</span>
+                                        <span class="game-card__reviews">(86 avaliações)</span>
+                                        <span class="visually-hidden">Nota 4,0 de 5, com 86 avaliações</span>
                                     </div>
 
-                                </article>
-                            </a>
+                                    <div class="game-card__pricing">
+                                        <span class="game-card__price game-card__price--free">Grátis</span>
+                                    </div>
 
+                                </div>
+
+                            </article>
                             <!-- Card 4 -->
-                            <a href="breve.html" class="game-card-link">
-                                <article class="game-card">
+                            <article class="game-card" data-game="arquipelago" data-genre="estrategia"
+                                data-tags="promocao">
 
-                                    <div class="game-card__image">
-                                        <img src="public/images/arquipelago.webp"
-                                            alt="Vista aérea de um arquipélago de ilhas" />
+                                <div class="game-card__image">
+                                    <img src="public/images/arquipelago.webp" alt="Vista aérea de um arquipélago de ilhas" />
 
-                                        <div class="game-card__image-overlay"></div>
+                                    <div class="game-card__image-overlay"></div>
 
-                                        <span class="game-card__category">Estratégia</span>
+                                    <span class="game-card__category">Estratégia</span>
 
-                                        <h3 class="game-card__title">Arquipélago</h3>
+                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
+                                    <div class="game-card__actions">
+                                        <button type="button" class="game-card__action" aria-pressed="false"
+                                            aria-label="Favoritar Arquipélago" data-favorite>
+                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Arquipélago"
+                                            data-add-cart>
+                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
+                                        </button>
                                     </div>
 
-                                    <div class="game-card__content">
+                                    <h3 class="game-card__title">
+                                        <a href="breve.html" class="game-card__link">Arquipélago</a>
+                                    </h3>
+                                </div>
 
-                                        <div class="game-card__rating" role="img" aria-label="4 de 5 estrelas">
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star"></span>
-                                            <span class="ui-icon icon-star-empty"></span>
-                                        </div>
+                                <div class="game-card__content">
 
-                                        <div class="game-card__pricing">
-                                            <span class="game-card__discount">-25%</span>
-                                            <span class="game-card__price">R$ 26,17</span>
-                                            <s class="game-card__old-price">
-                                                <span class="visually-hidden">Preço original: </span>R$ 34,90
-                                            </s>
-                                        </div>
+                                    <p class="game-card__studio">Maré Alta · Florianópolis, SC</p>
 
+                                    <div class="game-card__rating">
+                                        <span class="game-card__stars" aria-hidden="true">
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
+                                            <span class="ui-icon icon-star-empty" aria-hidden="true"></span>
+                                        </span>
+                                        <span class="game-card__score">4,1</span>
+                                        <span class="game-card__reviews">(512 avaliações)</span>
+                                        <span class="visually-hidden">Nota 4,1 de 5, com 512 avaliações</span>
                                     </div>
 
-                                </article>
-                            </a>
+                                    <div class="game-card__pricing">
+                                        <span class="game-card__discount">-25%</span>
+                                        <span class="game-card__price">R$ 26,17</span>
+                                        <s class="game-card__old-price">
+                                            <span class="visually-hidden">Preço original: </span>R$ 34,90
+                                        </s>
+                                    </div>
+
+                                </div>
+
+                            </article>
                         </div>
 
-                        <div class="d-flex justify-content-center mt-3 p-4">
-                            <a href="breve.html" class="games-section-link d-inline-flex d-lg-none">
-                            Ver todos
-                            <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
-                        </a>
+                        <!-- Estado vazio dos filtros -->
+                        <div class="games-empty banner-bg-green text-center p-4 p-md-5" data-games-empty hidden>
+                            <p class="body-semibold-md text-title-neutral mb-2">Nenhuma escolha da Iara com esse filtro por enquanto</p>
+                            <p class="body-regular-sm text-body mb-3">Estamos ampliando o catálogo. Que tal ver todos os jogos?</p>
+                            <button type="button" class="btn btn-iara-outline-secondary" data-clear-filters>Ver todos os jogos</button>
                         </div>
                     </section>
 
                     <!-- DOBRA CATEGORIAS -->
-                    <section class="categories-section">
+                    <section class="categories-section" id="categorias">
 
                         <!-- Título -->
                         <div class="categories-section-heading d-flex align-items-center gap-3 mb-4">
@@ -512,7 +609,7 @@
 
                             <!-- RPG -->
                             <div class="col-12 col-sm-6 col-lg">
-                                <a href="breve.html" class="category-card-link">
+                                <a href="#escolhas" class="category-card-link" data-category-filter="rpg">
                                     <article
                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
                                         <div
@@ -523,13 +620,14 @@
 
                                         <h3 class="text-title body-extrabold-sm">RPG</h3>
                                         <p class="text-caption body-regular-sm">Mundos e narrativas</p>
+                                        <span class="category-card__count">14 jogos</span>
                                     </article>
                                 </a>
                             </div>
 
                             <!-- Ação -->
                             <div class="col-12 col-sm-6 col-lg">
-                                <a href="breve.html" class="category-card-link">
+                                <a href="#escolhas" class="category-card-link" data-category-filter="acao">
                                     <article
                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
                                         <div
@@ -539,13 +637,14 @@
 
                                         <h3 class="text-title body-extrabold-sm">Ação</h3>
                                         <p class="text-caption body-regular-sm">Ritmo e adrenalina</p>
+                                        <span class="category-card__count">22 jogos</span>
                                     </article>
                                 </a>
                             </div>
 
                             <!-- Aventura -->
                             <div class="col-12 col-sm-6 col-lg">
-                                <a href="breve.html" class="category-card-link">
+                                <a href="#escolhas" class="category-card-link" data-category-filter="aventura">
                                     <article
                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
                                         <div
@@ -555,13 +654,14 @@
 
                                         <h3 class="text-title body-extrabold-sm">Aventura</h3>
                                         <p class="text-caption body-regular-sm">Exploração e histórias</p>
+                                        <span class="category-card__count">18 jogos</span>
                                     </article>
                                 </a>
                             </div>
 
                             <!-- Estratégia -->
                             <div class="col-12 col-sm-6 col-lg">
-                                <a href="breve.html" class="category-card-link">
+                                <a href="#escolhas" class="category-card-link" data-category-filter="estrategia">
                                     <article
                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
                                         <div
@@ -571,13 +671,14 @@
 
                                         <h3 class="text-title body-extrabold-sm">Estratégia</h3>
                                         <p class="text-caption body-regular-sm">Decisão e planejamento</p>
+                                        <span class="category-card__count">9 jogos</span>
                                     </article>
                                 </a>
                             </div>
 
                             <!-- Indie -->
                             <div class="col-12 col-sm-6 col-lg">
-                                <a href="breve.html" class="category-card-link">
+                                <a href="#escolhas" class="category-card-link" data-category-filter="indie">
                                     <article
                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
                                         <div
@@ -587,6 +688,7 @@
 
                                         <h3 class="text-title body-extrabold-sm">Indie</h3>
                                         <p class="text-caption body-regular-sm">Criatividade independente</p>
+                                        <span class="category-card__count">31 jogos</span>
                                     </article>
                                 </a>
                             </div>
@@ -609,7 +711,7 @@
                                 encontre algo que combine com você.
                             </p>
 
-                            <a href="breve.html" class="btn btn-iara-secondary">
+                            <a href="#escolhas" class="btn btn-iara-secondary">
                                 Começar a explorar
                                 <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
                             </a>
@@ -702,9 +804,7 @@
                                         </div>
                                     </div>
 
-                                    <a href="breve.html" class="body-extrabold-xs text-title-secondary text-uppercase">
-                                        Ver fórum
-                                    </a>
+                                    <span class="soon-label">Fórum em breve</span>
                                 </div>
 
                             </article>
@@ -725,7 +825,7 @@
 
                     <!-- IDENTIDADE -->
                     <div class="footer-brand">
-                        <img src="public/images/logo-footer.png" alt="Logo da Iara Games nas cores verde e amarelo"
+                        <img src="public/images/logo.png" alt="Iara Games"
                             class="footer-logo">
 
                         <p class="footer-description">
@@ -781,8 +881,32 @@
     </div>
 
 
+    <!-- NAVEGAÇÃO INFERIOR (celular) -->
+    <nav class="bottom-nav d-lg-none" aria-label="Navegação rápida">
+        <a href="index.html" class="bottom-nav__item active" aria-current="page">
+            <span class="ui-icon icon-inicio" aria-hidden="true"></span>
+            Início
+        </a>
+        <a href="#busca" class="bottom-nav__item" data-focus-search>
+            <span class="ui-icon icon-search" aria-hidden="true"></span>
+            Buscar
+        </a>
+        <a href="breve.html" class="bottom-nav__item position-relative" data-cart-link>
+            <span class="ui-icon icon-cart" aria-hidden="true"></span>
+            Carrinho
+            <span class="cart-count" data-cart-count hidden>0</span>
+        </a>
+        <a href="login.html" class="bottom-nav__item">
+            <span class="ui-icon icon-profile" aria-hidden="true"></span>
+            Conta
+        </a>
+    </nav>
+
+    <!-- AVISOS (toast) -->
+    <div class="toast-region" aria-live="polite" aria-atomic="true" data-toast-region></div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
-    <script src="src/js/validation.js" defer></script>
+    <script src="src/js/home.js" defer></script>
 
 </body>
 

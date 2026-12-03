@@ -246,6 +246,11 @@ $custom-icons: (
     suporte: "suporte.svg",
     menu: "menu.svg",
     search: "search.svg",
+    close: "close.svg",
+    check: "check.svg",
+    desejos-filled: "desejos-filled.svg",
+    eye: "eye.svg",
+    eye-off: "eye-off.svg",
 );
 
 @each $name, $file in $custom-icons {

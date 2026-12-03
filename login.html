@@ -80,7 +80,7 @@
                             </h2>
 
                             <p class="text-body mb-0">
-                                Para os primeiros 100 usuários cadastrados.
+                                O cupom fica guardado na sua conta e não expira.
                             </p>
                         </div>
                     </div>
@@ -126,6 +126,24 @@
                         </ul>
 
 
+                        <!-- Confirmação (substitui o alert) -->
+                        <div class="form-success" tabindex="-1" data-form-success hidden>
+                            <span class="form-success__icon">
+                                <span class="ui-icon icon-check" aria-hidden="true"></span>
+                            </span>
+                            <h2 class="h3 text-title-neutral mb-2" data-success-title>Conta criada!</h2>
+                            <p class="text-body mb-3" data-success-text>
+                                Seu cupom de 50% já está na sua conta e vale para a primeira compra.
+                            </p>
+                            <p class="form-success__coupon mb-4" data-success-coupon>
+                                Cupom: <strong>BEMVINDO50</strong>
+                            </p>
+                            <a href="index.html#escolhas" class="btn btn-iara-secondary w-100">
+                                Começar a explorar
+                                <span class="ui-icon icon-arrow-right ms-2" aria-hidden="true"></span>
+                            </a>
+                        </div>
+
                         <!-- Conteúdo das abas -->
                         <div class="tab-content" id="loginTabsContent">
 
@@ -133,7 +151,7 @@
                             <div class="tab-pane fade show active" id="register-panel" role="tabpanel"
                                 aria-labelledby="register-tab" tabindex="0">
 
-                                <form class="needs-validation" method="get" novalidate>
+                                <form class="needs-validation" method="post" novalidate data-form="cadastro">
 
                                     <div class="mb-3">
                                         <label for="register-name" class="form-label">
@@ -141,8 +159,9 @@
                                         </label>
 
                                         <input type="text" class="form-control" id="register-name" name="username"
-                                            placeholder="@curupira_67" autocomplete="username" required>
-                                        <div class="invalid-feedback">
+                                            placeholder="@curupira_67" autocomplete="username" minlength="3" required
+                                            aria-describedby="register-name-feedback">
+                                        <div class="invalid-feedback" id="register-name-feedback">
                                             Informe um nome de usuário com pelo menos 3 caracteres.
                                         </div>
                                     </div>
@@ -153,8 +172,9 @@
                                         </label>
 
                                         <input type="email" class="form-control" id="register-email" name="email"
-                                            placeholder="curupira_67@exemplo.com" autocomplete="email" required>
-                                        <div class="invalid-feedback">
+                                            placeholder="curupira_67@exemplo.com" autocomplete="email" required
+                                            aria-describedby="register-email-feedback">
+                                        <div class="invalid-feedback" id="register-email-feedback">
                                             Informe um endereço de e-mail válido.
                                         </div>
                                     </div>
@@ -164,12 +184,22 @@
                                             Senha
                                         </label>
 
-                                        <input type="password" class="form-control" id="register-password"
-                                            name="password" placeholder="Crie uma senha com pelo menos 8 caracteres"
-                                            autocomplete="new-password" minlength="8" required>
-                                        <div class="invalid-feedback">
-                                            Sua senha precisa ter pelo menos 8 caracteres.
+                                        <div class="password-field">
+                                            <input type="password" class="form-control" id="register-password"
+                                                name="password" placeholder="Crie uma senha com pelo menos 8 caracteres"
+                                                autocomplete="new-password" minlength="8" required
+                                                aria-describedby="register-password-rules">
+                                            <button type="button" class="password-toggle" aria-label="Mostrar senha"
+                                                aria-pressed="false" data-toggle-password="register-password">
+                                                <span class="ui-icon icon-eye" aria-hidden="true"></span>
+                                            </button>
                                         </div>
+                                        <!-- Requisitos marcados enquanto a pessoa digita -->
+                                        <ul class="password-rules" id="register-password-rules" aria-live="polite">
+                                            <li data-rule="length">Pelo menos 8 caracteres</li>
+                                            <li data-rule="letter">Uma letra</li>
+                                            <li data-rule="number">Um número</li>
+                                        </ul>
                                     </div>
 
                                     <div class="mb-4">
@@ -179,8 +209,9 @@
 
                                         <input type="password" class="form-control" id="register-password-confirm"
                                             name="password_confirmation" placeholder="Digite sua senha novamente"
-                                            autocomplete="new-password" required>
-                                        <div class="invalid-feedback">
+                                            autocomplete="new-password" required
+                                            aria-describedby="register-password-confirm-feedback">
+                                        <div class="invalid-feedback" id="register-password-confirm-feedback">
                                             As senhas precisam ser iguais.
                                         </div>
                                     </div>
@@ -199,7 +230,7 @@
                             <div class="tab-pane fade" id="login-panel" role="tabpanel" aria-labelledby="login-tab"
                                 tabindex="0">
 
-                                <form class="needs-validation" action="em-breve.html" method="get" novalidate>
+                                <form class="needs-validation" method="post" novalidate data-form="login">
 
                                     <div class="mb-3">
                                         <label for="login-email" class="form-label">
@@ -208,6 +239,9 @@
 
                                         <input type="email" class="form-control" id="login-email" name="email"
                                             placeholder="seuemail@exemplo.com" autocomplete="email" required>
+                                        <div class="invalid-feedback">
+                                            Informe o e-mail da sua conta.
+                                        </div>
                                     </div>
 
                                     <div class="mb-4">
@@ -215,8 +249,17 @@
                                             Senha
                                         </label>
 
-                                        <input type="password" class="form-control" id="login-password" name="password"
-                                            placeholder="Digite sua senha" autocomplete="current-password" required>
+                                        <div class="password-field">
+                                            <input type="password" class="form-control" id="login-password" name="password"
+                                                placeholder="Digite sua senha" autocomplete="current-password" required>
+                                            <button type="button" class="password-toggle" aria-label="Mostrar senha"
+                                                aria-pressed="false" data-toggle-password="login-password">
+                                                <span class="ui-icon icon-eye" aria-hidden="true"></span>
+                                            </button>
+                                        </div>
+                                        <div class="invalid-feedback">
+                                            Digite sua senha.
+                                        </div>
                                     </div>
 
                                     <button type="submit" class="btn btn-iara-secondary w-100">
