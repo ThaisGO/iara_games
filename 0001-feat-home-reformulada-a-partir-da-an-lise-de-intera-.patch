@@ -1,0 +1,2285 @@
+From a9abf3072b80ddb4240a579c0e22737f68f8906e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 00:27:09 +0000
+Subject: [PATCH] =?UTF-8?q?feat:=20home=20reformulada=20a=20partir=20da=20?=
+ =?UTF-8?q?an=C3=A1lise=20de=20intera=C3=A7=C3=A3o=20(Cooper,=202014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Aviso de desconto honesto e com botão de fechar (sem 'vagas acabando')
+- Selo 'Em breve' nos itens da sidebar que ainda não funcionam
+- Busca com sugestões (jogos, estúdios, categorias), setas, Enter e atalho /
+- Filtros em chips na vitrine, com contagem e estado vazio
+- Ações rápidas nos cards (favoritar, carrinho) com toast e Desfazer
+- Nota em número, total de avaliações, estúdio e cidade nos cards
+- Categorias com contagem filtram a vitrine; CTAs levam à vitrine
+- Navegação inferior no celular, contador no carrinho
+- Logo oficial no rodapé, 'Fórum em breve' em caixa normal, foco visível
+- Cadastro: validação por campo, requisitos da senha, mostrar senha,
+  POST e confirmação com cupom no lugar do alert()
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013RPH947eRoHRyXeiaYcz6v
+---
+ index.html                                  | 480 ++++++++++-------
+ login.html                                  |  75 ++-
+ public/icons/check.svg                      |   3 +
+ public/icons/close.svg                      |   3 +
+ public/icons/desejos-filled.svg             |   3 +
+ public/icons/eye-off.svg                    |   3 +
+ public/icons/eye.svg                        |   4 +
+ src/js/home.js                              | 429 ++++++++++++++++
+ src/js/validation.js                        | 137 ++++-
+ src/scss/base/_login.scss                   | 142 +++++-
+ src/scss/components/_home-interactions.scss | 539 ++++++++++++++++++++
+ src/scss/components/_sidebar.scss           |   5 +
+ src/scss/main.scss                          |   1 +
+ 13 files changed, 1606 insertions(+), 218 deletions(-)
+ create mode 100644 public/icons/check.svg
+ create mode 100644 public/icons/close.svg
+ create mode 100644 public/icons/desejos-filled.svg
+ create mode 100644 public/icons/eye-off.svg
+ create mode 100644 public/icons/eye.svg
+ create mode 100644 src/js/home.js
+ create mode 100644 src/scss/components/_home-interactions.scss
+
+diff --git a/index.html b/index.html
+index 1f00385..780c255 100644
+--- a/index.html
++++ b/index.html
+@@ -63,24 +63,28 @@
+                     <a href="breve.html" class="sidebar-link">
+                         <span class="sidebar-icon icon-lancamentos" aria-hidden="true"></span>
+                         <span>Lançamentos</span>
++                        <span class="sidebar-badge">Em breve</span>
+                     </a>
+ 
+                     <a href="breve.html" class="sidebar-link">
+                         <span class="sidebar-icon icon-loja" aria-hidden="true"></span>
+                         <span>Loja</span>
++                        <span class="sidebar-badge">Em breve</span>
+                     </a>
+ 
+                     <a href="breve.html" class="sidebar-link">
+                         <span class="sidebar-icon icon-promocoes" aria-hidden="true"></span>
+                         <span>Promoções</span>
++                        <span class="sidebar-badge">Em breve</span>
+                     </a>
+ 
+                     <a href="breve.html" class="sidebar-link">
+                         <span class="sidebar-icon icon-curadores" aria-hidden="true"></span>
+                         <span>Curadores</span>
++                        <span class="sidebar-badge">Em breve</span>
+                     </a>
+ 
+-                    <a href="#" class="sidebar-link">
++                    <a href="#categorias" class="sidebar-link">
+                         <span class="sidebar-icon icon-categorias" aria-hidden="true"></span>
+                         <span>Categorias</span>
+                     </a>
+@@ -98,26 +102,31 @@
+                     <a href="breve.html" class="sidebar-link">
+                         <span class="sidebar-icon icon-meus-jogos" aria-hidden="true"></span>
+                         <span>Meus jogos</span>
++                        <span class="sidebar-badge">Em breve</span>
+                     </a>
+ 
+                     <a href="breve.html" class="sidebar-link">
+                         <span class="sidebar-icon icon-desejos" aria-hidden="true"></span>
+                         <span>Lista de desejos</span>
++                        <span class="sidebar-badge">Em breve</span>
+                     </a>
+ 
+                     <a href="breve.html" class="sidebar-link">
+                         <span class="sidebar-icon icon-conquistas" aria-hidden="true"></span>
+                         <span>Conquistas</span>
++                        <span class="sidebar-badge">Em breve</span>
+                     </a>
+ 
+                     <a href="breve.html" class="sidebar-link">
+                         <span class="sidebar-icon icon-forum" aria-hidden="true"></span>
+                         <span>Fórum</span>
++                        <span class="sidebar-badge">Em breve</span>
+                     </a>
+ 
+                     <a href="breve.html" class="sidebar-link">
+                         <span class="sidebar-icon icon-suporte" aria-hidden="true"></span>
+                         <span>Suporte</span>
++                        <span class="sidebar-badge">Em breve</span>
+                     </a>
+ 
+                 </nav>
+@@ -162,21 +171,31 @@
+                             <span class="ui-icon icon-menu" aria-hidden="true"></span>
+                         </button>
+ 
+-                        <div class="topbar-search d-flex align-items-center">
+-                            <span class="ui-icon icon-search" aria-hidden="true"></span>
+-                            <input type="search" placeholder="Buscar jogos, estúdios e mais..."
+-                                aria-label="Buscar jogos">
+-                        </div>
++                        <!-- Busca com sugestões (atalho: tecla /) -->
++                        <form class="topbar-search-wrap" role="search" action="#escolhas" data-search>
++                            <div class="topbar-search d-flex align-items-center">
++                                <span class="ui-icon icon-search" aria-hidden="true"></span>
++                                <input type="search" id="busca" placeholder="Buscar jogos, estúdios e mais..."
++                                    aria-label="Buscar jogos, estúdios e categorias" autocomplete="off"
++                                    role="combobox" aria-expanded="false" aria-controls="busca-sugestoes"
++                                    aria-autocomplete="list">
++                                <kbd class="topbar-search-kbd d-none d-md-inline-flex" aria-hidden="true">/</kbd>
++                            </div>
++                            <div class="search-suggestions" id="busca-sugestoes" role="listbox"
++                                aria-label="Sugestões de busca" hidden></div>
++                        </form>
+ 
+                     </div>
+ 
+                     <div class="d-none d-lg-flex">
+                         <div class="topbar-actions d-flex align-items-center">
+-                            <a href="#" class="topbar-icon" aria-label="Carrinho">
++                            <a href="breve.html" class="topbar-icon position-relative" aria-label="Carrinho, 0 itens"
++                                data-cart-link>
+                                 <span class="ui-icon icon-cart" aria-hidden="true"></span>
++                                <span class="cart-count" data-cart-count hidden>0</span>
+                             </a>
+ 
+-                            <a href="#" class="topbar-icon" aria-label="Notificações">
++                            <a href="breve.html" class="topbar-icon" aria-label="Notificações (em breve)">
+                                 <span class="ui-icon icon-notification" aria-hidden="true"></span>
+                             </a>
+ 
+@@ -196,40 +215,38 @@
+             <main class="flex-grow-1">
+                 <div class="container">
+ 
+-                    <!-- BANNER DE DESCONTO -->
+-                    <aside
+-                        class="banner-bg-radial d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3 p-3 p-md-4 mb-5">
++                    <!-- AVISO DE BOAS-VINDAS (pode ser fechado) -->
++                    <aside class="welcome-banner banner-bg-radial d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3 p-3 p-md-4 mb-5"
++                        aria-label="Desconto de boas-vindas" data-welcome-banner>
+ 
+-                        <!-- Selo e informações -->
+                         <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3 gap-md-4">
+                             <div class="discount-banner-offer flex-shrink-0 text-center px-3 py-2 rounded-3">
+-                                <p class="body-semibold-xs mb-1">
+-                                    Oferta por tempo limitado
+-                                </p>
+-
+-                                <p class="mb-0">
+-                                    50% OFF
+-                                </p>
++                                <p class="body-semibold-xs mb-1">Novo por aqui?</p>
++                                <p class="mb-0">50% OFF</p>
+                             </div>
+ 
+                             <div>
+-                                <h6 class="headlines-h6 text-title-neutral mb-2">
+-                                    Os primeiros
+-                                    <span class="text-title-secondary">100 usuários</span>
+-                                    ganham 50% de desconto na primeira compra!
+-                                </h6>
++                                <h2 class="headlines-h6 text-title-neutral mb-2">
++                                    Crie sua conta e ganhe
++                                    <span class="text-title-secondary">50% de desconto</span>
++                                    na primeira compra
++                                </h2>
+ 
+                                 <p class="body-regular-xs text-body mb-0">
+-                                    Cadastre-se agora e garanta seu desconto antes que as vagas acabem.
++                                    O cupom não expira. Crie a conta agora ou só quando for comprar.
+                                 </p>
+                             </div>
+                         </div>
+ 
+-                        <!-- Botão -->
+-                        <a href="login.html" class="btn btn-iara-secondary">
+-                            Quero me cadastrar
+-                            <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
+-                        </a>
++                        <div class="d-flex align-items-center gap-2 welcome-banner-actions">
++                            <a href="login.html" class="btn btn-iara-secondary flex-grow-1">
++                                Criar conta
++                                <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
++                            </a>
++                            <button type="button" class="btn-icon" aria-label="Fechar aviso" data-dismiss-banner>
++                                <span class="ui-icon icon-close" aria-hidden="true"></span>
++                            </button>
++                        </div>
+ 
+                     </aside>
+ 
+@@ -261,7 +278,7 @@
+                                     </p>
+ 
+                                     <div class="mt-4">
+-                                        <a href="breve.html" class="btn btn-iara-secondary">
++                                        <a href="#escolhas" class="btn btn-iara-secondary">
+                                             Explorar jogos
+                                         </a>
+                                     </div>
+@@ -312,189 +329,269 @@
+                         </div>
+                     </section>
+ 
+-                    <!-- DOBR ESCOLHAS DA IARA -->
+-                    <section class="games-section">
++                    <!-- DOBRA ESCOLHAS DA IARA -->
++                    <section class="games-section" id="escolhas" aria-labelledby="escolhas-titulo">
+ 
+                         <!-- Título da seção -->
+-                        <div class="d-flex align-items-center justify-content-between mb-4">
+-
+-                            <div class="d-flex align-items-center gap-3">
+-                                <img src="public/images/Flourish-l.svg" alt="" aria-hidden="true" />
+-
+-                                <h2 class="games-section-title">Escolhas da Iara</h2>
++                        <div class="d-flex align-items-center gap-3 mb-4">
++                            <img src="public/images/Flourish-l.svg" alt="" aria-hidden="true" />
+ 
+-                                <img src="public/images/Flourish-r.svg" alt="" aria-hidden="true" />
+-                            </div>
++                            <h2 class="games-section-title" id="escolhas-titulo">Escolhas da Iara</h2>
+ 
+-                            <a href="breve.html" class="games-section-link d-none d-lg-inline-flex">
+-                                Ver todos
+-                                <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
+-                            </a>
++                            <img src="public/images/Flourish-r.svg" alt="" aria-hidden="true" />
++                        </div>
+ 
++                        <!-- Filtros: atualizam a vitrine na hora -->
++                        <div class="filter-chips mb-4" role="group" aria-label="Filtrar jogos">
++                            <button type="button" class="filter-chip" data-filter="todos" aria-pressed="true">Todos</button>
++                            <button type="button" class="filter-chip" data-filter="aventura" aria-pressed="false">Aventura</button>
++                            <button type="button" class="filter-chip" data-filter="rpg" aria-pressed="false">RPG</button>
++                            <button type="button" class="filter-chip" data-filter="acao" aria-pressed="false">Ação</button>
++                            <button type="button" class="filter-chip" data-filter="estrategia" aria-pressed="false">Estratégia</button>
++                            <button type="button" class="filter-chip" data-filter="indie" aria-pressed="false">Indie</button>
++                            <button type="button" class="filter-chip" data-filter="gratis" aria-pressed="false">Grátis</button>
++                            <button type="button" class="filter-chip" data-filter="promocao" aria-pressed="false">Em promoção</button>
+                         </div>
+ 
++                        <p class="games-status body-regular-sm text-caption mb-3" aria-live="polite" data-games-status>
++                            Mostrando 4 de 4 jogos
++                        </p>
++
+                         <!-- Cards dos jogos -->
+                         <div class="games-grid">
+ 
+                             <!-- Card 1 -->
+-                            <a href="breve.html" class="game-card-link">
+-                                <article class="game-card">
+-
+-                                    <div class="game-card__image">
+-                                        <img src="public/images/correnteza.webp"
+-                                            alt="Cachoeira desaguando em um rio revolto" />
+-
+-                                        <div class="game-card__image-overlay"></div>
+-
+-                                        <span class="game-card__category">Aventura</span>
+-
+-                                        <h3 class="game-card__title">Correnteza</h3>
++                            <article class="game-card" data-game="correnteza" data-genre="aventura"
++                                data-tags="promocao">
++
++                                <div class="game-card__image">
++                                    <img src="public/images/correnteza.webp" alt="Cachoeira desaguando em um rio revolto" />
++
++                                    <div class="game-card__image-overlay"></div>
++
++                                    <span class="game-card__category">Aventura</span>
++
++                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
++                                    <div class="game-card__actions">
++                                        <button type="button" class="game-card__action" aria-pressed="false"
++                                            aria-label="Favoritar Correnteza" data-favorite>
++                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
++                                        </button>
++                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Correnteza"
++                                            data-add-cart>
++                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
++                                        </button>
+                                     </div>
+ 
+-                                    <div class="game-card__content">
+-
+-                                        <div class="game-card__rating" role="img" aria-label="4 de 5 estrelas">
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star-empty"></span>
+-                                        </div>
++                                    <h3 class="game-card__title">
++                                        <a href="breve.html" class="game-card__link">Correnteza</a>
++                                    </h3>
++                                </div>
+ 
+-                                        <div class="game-card__pricing">
+-                                            <span class="game-card__discount">-40%</span>
+-                                            <span class="game-card__price">R$ 29,90</span>
+-                                            <s class="game-card__old-price">
+-                                                <span class="visually-hidden">Preço original: </span>R$ 49,90
+-                                            </s>
+-                                        </div>
++                                <div class="game-card__content">
++
++                                    <p class="game-card__studio">Estúdio Moringa · Belém, PA</p>
++
++                                    <div class="game-card__rating">
++                                        <span class="game-card__stars" aria-hidden="true">
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star-empty" aria-hidden="true"></span>
++                                        </span>
++                                        <span class="game-card__score">4,2</span>
++                                        <span class="game-card__reviews">(318 avaliações)</span>
++                                        <span class="visually-hidden">Nota 4,2 de 5, com 318 avaliações</span>
++                                    </div>
+ 
++                                    <div class="game-card__pricing">
++                                        <span class="game-card__discount">-40%</span>
++                                        <span class="game-card__price">R$ 29,90</span>
++                                        <s class="game-card__old-price">
++                                            <span class="visually-hidden">Preço original: </span>R$ 49,90
++                                        </s>
+                                     </div>
+ 
+-                                </article>
+-                            </a>
++                                </div>
+ 
++                            </article>
+                             <!-- Card 2 -->
+-                            <a href="breve.html" class="game-card-link">
+-                                <article class="game-card">
+-
+-                                    <div class="game-card__image">
+-                                        <img src="public/images/sertao-profundo.webp"
+-                                            alt="Paisagem árida do sertão sob luz dourada" />
+-
+-                                        <div class="game-card__image-overlay"></div>
+-
+-                                        <span class="game-card__category">RPG</span>
+-
+-                                        <h3 class="game-card__title">Sertão Profundo</h3>
++                            <article class="game-card" data-game="sertao-profundo" data-genre="rpg"
++                                data-tags="promocao">
++
++                                <div class="game-card__image">
++                                    <img src="public/images/sertao-profundo.webp" alt="Paisagem árida do sertão sob luz dourada" />
++
++                                    <div class="game-card__image-overlay"></div>
++
++                                    <span class="game-card__category">RPG</span>
++
++                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
++                                    <div class="game-card__actions">
++                                        <button type="button" class="game-card__action" aria-pressed="false"
++                                            aria-label="Favoritar Sertão Profundo" data-favorite>
++                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
++                                        </button>
++                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Sertão Profundo"
++                                            data-add-cart>
++                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
++                                        </button>
+                                     </div>
+ 
+-                                    <div class="game-card__content">
+-
+-                                        <div class="game-card__rating" role="img" aria-label="5 de 5 estrelas">
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                        </div>
++                                    <h3 class="game-card__title">
++                                        <a href="breve.html" class="game-card__link">Sertão Profundo</a>
++                                    </h3>
++                                </div>
+ 
+-                                        <div class="game-card__pricing">
+-                                            <span class="game-card__discount">-30%</span>
+-                                            <span class="game-card__price">R$ 55,90</span>
+-                                            <s class="game-card__old-price">
+-                                                <span class="visually-hidden">Preço original: </span>R$ 79,90
+-                                            </s>
+-                                        </div>
++                                <div class="game-card__content">
++
++                                    <p class="game-card__studio">Xaxado Games · Recife, PE</p>
++
++                                    <div class="game-card__rating">
++                                        <span class="game-card__stars" aria-hidden="true">
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                        </span>
++                                        <span class="game-card__score">4,8</span>
++                                        <span class="game-card__reviews">(1.204 avaliações)</span>
++                                        <span class="visually-hidden">Nota 4,8 de 5, com 1.204 avaliações</span>
++                                    </div>
+ 
++                                    <div class="game-card__pricing">
++                                        <span class="game-card__discount">-30%</span>
++                                        <span class="game-card__price">R$ 55,90</span>
++                                        <s class="game-card__old-price">
++                                            <span class="visually-hidden">Preço original: </span>R$ 79,90
++                                        </s>
+                                     </div>
+ 
+-                                </article>
+-                            </a>
++                                </div>
+ 
++                            </article>
+                             <!-- Card 3 -->
+-                            <a href="breve.html" class="game-card-link">
+-                                <article class="game-card">
+-
+-                                    <div class="game-card__image">
+-                                        <img src="public/images/noite-neon.webp"
+-                                            alt="Rua molhada à noite com luzes de néon" />
+-
+-                                        <div class="game-card__image-overlay"></div>
+-
+-                                        <span class="game-card__category">Ação</span>
+-
+-                                        <h3 class="game-card__title">Noite de Néon</h3>
++                            <article class="game-card" data-game="noite-de-neon" data-genre="acao"
++                                data-tags="gratis">
++
++                                <div class="game-card__image">
++                                    <img src="public/images/noite-neon.webp" alt="Rua molhada à noite com luzes de néon" />
++
++                                    <div class="game-card__image-overlay"></div>
++
++                                    <span class="game-card__category">Ação</span>
++
++                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
++                                    <div class="game-card__actions">
++                                        <button type="button" class="game-card__action" aria-pressed="false"
++                                            aria-label="Favoritar Noite de Néon" data-favorite>
++                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
++                                        </button>
++                                        <button type="button" class="game-card__action" aria-label="Baixar grátis: Noite de Néon"
++                                            data-add-cart>
++                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
++                                        </button>
+                                     </div>
+ 
+-                                    <div class="game-card__content">
+-
+-                                        <div class="game-card__rating" role="img" aria-label="4 de 5 estrelas">
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star-empty"></span>
+-                                        </div>
++                                    <h3 class="game-card__title">
++                                        <a href="breve.html" class="game-card__link">Noite de Néon</a>
++                                    </h3>
++                                </div>
+ 
+-                                        <div class="game-card__pricing">
+-                                            <span class="game-card__price game-card__price--free">Grátis</span>
+-                                        </div>
++                                <div class="game-card__content">
++
++                                    <p class="game-card__studio">Garoa Studio · São Paulo, SP</p>
++
++                                    <div class="game-card__rating">
++                                        <span class="game-card__stars" aria-hidden="true">
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star-empty" aria-hidden="true"></span>
++                                        </span>
++                                        <span class="game-card__score">4,0</span>
++                                        <span class="game-card__reviews">(86 avaliações)</span>
++                                        <span class="visually-hidden">Nota 4,0 de 5, com 86 avaliações</span>
++                                    </div>
+ 
++                                    <div class="game-card__pricing">
++                                        <span class="game-card__price game-card__price--free">Grátis</span>
+                                     </div>
+ 
+-                                </article>
+-                            </a>
++                                </div>
+ 
++                            </article>
+                             <!-- Card 4 -->
+-                            <a href="breve.html" class="game-card-link">
+-                                <article class="game-card">
+-
+-                                    <div class="game-card__image">
+-                                        <img src="public/images/arquipelago.webp"
+-                                            alt="Vista aérea de um arquipélago de ilhas" />
+-
+-                                        <div class="game-card__image-overlay"></div>
+-
+-                                        <span class="game-card__category">Estratégia</span>
+-
+-                                        <h3 class="game-card__title">Arquipélago</h3>
++                            <article class="game-card" data-game="arquipelago" data-genre="estrategia"
++                                data-tags="promocao">
++
++                                <div class="game-card__image">
++                                    <img src="public/images/arquipelago.webp" alt="Vista aérea de um arquipélago de ilhas" />
++
++                                    <div class="game-card__image-overlay"></div>
++
++                                    <span class="game-card__category">Estratégia</span>
++
++                                    <!-- Ações rápidas: ficam acima do link que cobre o card -->
++                                    <div class="game-card__actions">
++                                        <button type="button" class="game-card__action" aria-pressed="false"
++                                            aria-label="Favoritar Arquipélago" data-favorite>
++                                            <span class="ui-icon icon-desejos" aria-hidden="true"></span>
++                                        </button>
++                                        <button type="button" class="game-card__action" aria-label="Adicionar ao carrinho: Arquipélago"
++                                            data-add-cart>
++                                            <span class="ui-icon icon-cart" aria-hidden="true"></span>
++                                        </button>
+                                     </div>
+ 
+-                                    <div class="game-card__content">
+-
+-                                        <div class="game-card__rating" role="img" aria-label="4 de 5 estrelas">
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star"></span>
+-                                            <span class="ui-icon icon-star-empty"></span>
+-                                        </div>
++                                    <h3 class="game-card__title">
++                                        <a href="breve.html" class="game-card__link">Arquipélago</a>
++                                    </h3>
++                                </div>
+ 
+-                                        <div class="game-card__pricing">
+-                                            <span class="game-card__discount">-25%</span>
+-                                            <span class="game-card__price">R$ 26,17</span>
+-                                            <s class="game-card__old-price">
+-                                                <span class="visually-hidden">Preço original: </span>R$ 34,90
+-                                            </s>
+-                                        </div>
++                                <div class="game-card__content">
++
++                                    <p class="game-card__studio">Maré Alta · Florianópolis, SC</p>
++
++                                    <div class="game-card__rating">
++                                        <span class="game-card__stars" aria-hidden="true">
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star" aria-hidden="true"></span>
++                                            <span class="ui-icon icon-star-empty" aria-hidden="true"></span>
++                                        </span>
++                                        <span class="game-card__score">4,1</span>
++                                        <span class="game-card__reviews">(512 avaliações)</span>
++                                        <span class="visually-hidden">Nota 4,1 de 5, com 512 avaliações</span>
++                                    </div>
+ 
++                                    <div class="game-card__pricing">
++                                        <span class="game-card__discount">-25%</span>
++                                        <span class="game-card__price">R$ 26,17</span>
++                                        <s class="game-card__old-price">
++                                            <span class="visually-hidden">Preço original: </span>R$ 34,90
++                                        </s>
+                                     </div>
+ 
+-                                </article>
+-                            </a>
++                                </div>
++
++                            </article>
+                         </div>
+ 
+-                        <div class="d-flex justify-content-center mt-3 p-4">
+-                            <a href="breve.html" class="games-section-link d-inline-flex d-lg-none">
+-                            Ver todos
+-                            <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
+-                        </a>
++                        <!-- Estado vazio dos filtros -->
++                        <div class="games-empty banner-bg-green text-center p-4 p-md-5" data-games-empty hidden>
++                            <p class="body-semibold-md text-title-neutral mb-2">Nenhuma escolha da Iara com esse filtro por enquanto</p>
++                            <p class="body-regular-sm text-body mb-3">Estamos ampliando o catálogo. Que tal ver todos os jogos?</p>
++                            <button type="button" class="btn btn-iara-outline-secondary" data-clear-filters>Ver todos os jogos</button>
+                         </div>
+                     </section>
+ 
+                     <!-- DOBRA CATEGORIAS -->
+-                    <section class="categories-section">
++                    <section class="categories-section" id="categorias">
+ 
+                         <!-- Título -->
+                         <div class="categories-section-heading d-flex align-items-center gap-3 mb-4">
+@@ -512,7 +609,7 @@
+ 
+                             <!-- RPG -->
+                             <div class="col-12 col-sm-6 col-lg">
+-                                <a href="breve.html" class="category-card-link">
++                                <a href="#escolhas" class="category-card-link" data-category-filter="rpg">
+                                     <article
+                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
+                                         <div
+@@ -523,13 +620,14 @@
+ 
+                                         <h3 class="text-title body-extrabold-sm">RPG</h3>
+                                         <p class="text-caption body-regular-sm">Mundos e narrativas</p>
++                                        <span class="category-card__count">14 jogos</span>
+                                     </article>
+                                 </a>
+                             </div>
+ 
+                             <!-- Ação -->
+                             <div class="col-12 col-sm-6 col-lg">
+-                                <a href="breve.html" class="category-card-link">
++                                <a href="#escolhas" class="category-card-link" data-category-filter="acao">
+                                     <article
+                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
+                                         <div
+@@ -539,13 +637,14 @@
+ 
+                                         <h3 class="text-title body-extrabold-sm">Ação</h3>
+                                         <p class="text-caption body-regular-sm">Ritmo e adrenalina</p>
++                                        <span class="category-card__count">22 jogos</span>
+                                     </article>
+                                 </a>
+                             </div>
+ 
+                             <!-- Aventura -->
+                             <div class="col-12 col-sm-6 col-lg">
+-                                <a href="breve.html" class="category-card-link">
++                                <a href="#escolhas" class="category-card-link" data-category-filter="aventura">
+                                     <article
+                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
+                                         <div
+@@ -555,13 +654,14 @@
+ 
+                                         <h3 class="text-title body-extrabold-sm">Aventura</h3>
+                                         <p class="text-caption body-regular-sm">Exploração e histórias</p>
++                                        <span class="category-card__count">18 jogos</span>
+                                     </article>
+                                 </a>
+                             </div>
+ 
+                             <!-- Estratégia -->
+                             <div class="col-12 col-sm-6 col-lg">
+-                                <a href="breve.html" class="category-card-link">
++                                <a href="#escolhas" class="category-card-link" data-category-filter="estrategia">
+                                     <article
+                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
+                                         <div
+@@ -571,13 +671,14 @@
+ 
+                                         <h3 class="text-title body-extrabold-sm">Estratégia</h3>
+                                         <p class="text-caption body-regular-sm">Decisão e planejamento</p>
++                                        <span class="category-card__count">9 jogos</span>
+                                     </article>
+                                 </a>
+                             </div>
+ 
+                             <!-- Indie -->
+                             <div class="col-12 col-sm-6 col-lg">
+-                                <a href="breve.html" class="category-card-link">
++                                <a href="#escolhas" class="category-card-link" data-category-filter="indie">
+                                     <article
+                                         class="category-card banner-bg-green d-flex flex-column align-items-center justify-content-center p-3">
+                                         <div
+@@ -587,6 +688,7 @@
+ 
+                                         <h3 class="text-title body-extrabold-sm">Indie</h3>
+                                         <p class="text-caption body-regular-sm">Criatividade independente</p>
++                                        <span class="category-card__count">31 jogos</span>
+                                     </article>
+                                 </a>
+                             </div>
+@@ -609,7 +711,7 @@
+                                 encontre algo que combine com você.
+                             </p>
+ 
+-                            <a href="breve.html" class="btn btn-iara-secondary">
++                            <a href="#escolhas" class="btn btn-iara-secondary">
+                                 Começar a explorar
+                                 <span class="ui-icon icon-arrow-right" aria-hidden="true"></span>
+                             </a>
+@@ -702,9 +804,7 @@
+                                         </div>
+                                     </div>
+ 
+-                                    <a href="breve.html" class="body-extrabold-xs text-title-secondary text-uppercase">
+-                                        Ver fórum
+-                                    </a>
++                                    <span class="soon-label">Fórum em breve</span>
+                                 </div>
+ 
+                             </article>
+@@ -725,7 +825,7 @@
+ 
+                     <!-- IDENTIDADE -->
+                     <div class="footer-brand">
+-                        <img src="public/images/logo-footer.png" alt="Logo da Iara Games nas cores verde e amarelo"
++                        <img src="public/images/logo.png" alt="Iara Games"
+                             class="footer-logo">
+ 
+                         <p class="footer-description">
+@@ -781,8 +881,32 @@
+     </div>
+ 
+ 
++    <!-- NAVEGAÇÃO INFERIOR (celular) -->
++    <nav class="bottom-nav d-lg-none" aria-label="Navegação rápida">
++        <a href="index.html" class="bottom-nav__item active" aria-current="page">
++            <span class="ui-icon icon-inicio" aria-hidden="true"></span>
++            Início
++        </a>
++        <a href="#busca" class="bottom-nav__item" data-focus-search>
++            <span class="ui-icon icon-search" aria-hidden="true"></span>
++            Buscar
++        </a>
++        <a href="breve.html" class="bottom-nav__item position-relative" data-cart-link>
++            <span class="ui-icon icon-cart" aria-hidden="true"></span>
++            Carrinho
++            <span class="cart-count" data-cart-count hidden>0</span>
++        </a>
++        <a href="login.html" class="bottom-nav__item">
++            <span class="ui-icon icon-profile" aria-hidden="true"></span>
++            Conta
++        </a>
++    </nav>
++
++    <!-- AVISOS (toast) -->
++    <div class="toast-region" aria-live="polite" aria-atomic="true" data-toast-region></div>
++
+     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+-    <script src="src/js/validation.js" defer></script>
++    <script src="src/js/home.js" defer></script>
+ 
+ </body>
+ 
+diff --git a/login.html b/login.html
+index b476309..de704db 100644
+--- a/login.html
++++ b/login.html
+@@ -80,7 +80,7 @@
+                             </h2>
+ 
+                             <p class="text-body mb-0">
+-                                Para os primeiros 100 usuários cadastrados.
++                                O cupom fica guardado na sua conta e não expira.
+                             </p>
+                         </div>
+                     </div>
+@@ -126,6 +126,24 @@
+                         </ul>
+ 
+ 
++                        <!-- Confirmação (substitui o alert) -->
++                        <div class="form-success" tabindex="-1" data-form-success hidden>
++                            <span class="form-success__icon">
++                                <span class="ui-icon icon-check" aria-hidden="true"></span>
++                            </span>
++                            <h2 class="h3 text-title-neutral mb-2" data-success-title>Conta criada!</h2>
++                            <p class="text-body mb-3" data-success-text>
++                                Seu cupom de 50% já está na sua conta e vale para a primeira compra.
++                            </p>
++                            <p class="form-success__coupon mb-4" data-success-coupon>
++                                Cupom: <strong>BEMVINDO50</strong>
++                            </p>
++                            <a href="index.html#escolhas" class="btn btn-iara-secondary w-100">
++                                Começar a explorar
++                                <span class="ui-icon icon-arrow-right ms-2" aria-hidden="true"></span>
++                            </a>
++                        </div>
++
+                         <!-- Conteúdo das abas -->
+                         <div class="tab-content" id="loginTabsContent">
+ 
+@@ -133,7 +151,7 @@
+                             <div class="tab-pane fade show active" id="register-panel" role="tabpanel"
+                                 aria-labelledby="register-tab" tabindex="0">
+ 
+-                                <form class="needs-validation" method="get" novalidate>
++                                <form class="needs-validation" method="post" novalidate data-form="cadastro">
+ 
+                                     <div class="mb-3">
+                                         <label for="register-name" class="form-label">
+@@ -141,8 +159,9 @@
+                                         </label>
+ 
+                                         <input type="text" class="form-control" id="register-name" name="username"
+-                                            placeholder="@curupira_67" autocomplete="username" required>
+-                                        <div class="invalid-feedback">
++                                            placeholder="@curupira_67" autocomplete="username" minlength="3" required
++                                            aria-describedby="register-name-feedback">
++                                        <div class="invalid-feedback" id="register-name-feedback">
+                                             Informe um nome de usuário com pelo menos 3 caracteres.
+                                         </div>
+                                     </div>
+@@ -153,8 +172,9 @@
+                                         </label>
+ 
+                                         <input type="email" class="form-control" id="register-email" name="email"
+-                                            placeholder="curupira_67@exemplo.com" autocomplete="email" required>
+-                                        <div class="invalid-feedback">
++                                            placeholder="curupira_67@exemplo.com" autocomplete="email" required
++                                            aria-describedby="register-email-feedback">
++                                        <div class="invalid-feedback" id="register-email-feedback">
+                                             Informe um endereço de e-mail válido.
+                                         </div>
+                                     </div>
+@@ -164,12 +184,22 @@
+                                             Senha
+                                         </label>
+ 
+-                                        <input type="password" class="form-control" id="register-password"
+-                                            name="password" placeholder="Crie uma senha com pelo menos 8 caracteres"
+-                                            autocomplete="new-password" minlength="8" required>
+-                                        <div class="invalid-feedback">
+-                                            Sua senha precisa ter pelo menos 8 caracteres.
++                                        <div class="password-field">
++                                            <input type="password" class="form-control" id="register-password"
++                                                name="password" placeholder="Crie uma senha com pelo menos 8 caracteres"
++                                                autocomplete="new-password" minlength="8" required
++                                                aria-describedby="register-password-rules">
++                                            <button type="button" class="password-toggle" aria-label="Mostrar senha"
++                                                aria-pressed="false" data-toggle-password="register-password">
++                                                <span class="ui-icon icon-eye" aria-hidden="true"></span>
++                                            </button>
+                                         </div>
++                                        <!-- Requisitos marcados enquanto a pessoa digita -->
++                                        <ul class="password-rules" id="register-password-rules" aria-live="polite">
++                                            <li data-rule="length">Pelo menos 8 caracteres</li>
++                                            <li data-rule="letter">Uma letra</li>
++                                            <li data-rule="number">Um número</li>
++                                        </ul>
+                                     </div>
+ 
+                                     <div class="mb-4">
+@@ -179,8 +209,9 @@
+ 
+                                         <input type="password" class="form-control" id="register-password-confirm"
+                                             name="password_confirmation" placeholder="Digite sua senha novamente"
+-                                            autocomplete="new-password" required>
+-                                        <div class="invalid-feedback">
++                                            autocomplete="new-password" required
++                                            aria-describedby="register-password-confirm-feedback">
++                                        <div class="invalid-feedback" id="register-password-confirm-feedback">
+                                             As senhas precisam ser iguais.
+                                         </div>
+                                     </div>
+@@ -199,7 +230,7 @@
+                             <div class="tab-pane fade" id="login-panel" role="tabpanel" aria-labelledby="login-tab"
+                                 tabindex="0">
+ 
+-                                <form class="needs-validation" action="em-breve.html" method="get" novalidate>
++                                <form class="needs-validation" method="post" novalidate data-form="login">
+ 
+                                     <div class="mb-3">
+                                         <label for="login-email" class="form-label">
+@@ -208,6 +239,9 @@
+ 
+                                         <input type="email" class="form-control" id="login-email" name="email"
+                                             placeholder="seuemail@exemplo.com" autocomplete="email" required>
++                                        <div class="invalid-feedback">
++                                            Informe o e-mail da sua conta.
++                                        </div>
+                                     </div>
+ 
+                                     <div class="mb-4">
+@@ -215,8 +249,17 @@
+                                             Senha
+                                         </label>
+ 
+-                                        <input type="password" class="form-control" id="login-password" name="password"
+-                                            placeholder="Digite sua senha" autocomplete="current-password" required>
++                                        <div class="password-field">
++                                            <input type="password" class="form-control" id="login-password" name="password"
++                                                placeholder="Digite sua senha" autocomplete="current-password" required>
++                                            <button type="button" class="password-toggle" aria-label="Mostrar senha"
++                                                aria-pressed="false" data-toggle-password="login-password">
++                                                <span class="ui-icon icon-eye" aria-hidden="true"></span>
++                                            </button>
++                                        </div>
++                                        <div class="invalid-feedback">
++                                            Digite sua senha.
++                                        </div>
+                                     </div>
+ 
+                                     <button type="submit" class="btn btn-iara-secondary w-100">
+diff --git a/public/icons/check.svg b/public/icons/check.svg
+new file mode 100644
+index 0000000..a63db98
+--- /dev/null
++++ b/public/icons/check.svg
+@@ -0,0 +1,3 @@
++<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
++<path d="M16.6667 5L7.5 14.1667L3.33337 10" stroke="#F9FBFA" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
++</svg>
+diff --git a/public/icons/close.svg b/public/icons/close.svg
+new file mode 100644
+index 0000000..9b0f5e6
+--- /dev/null
++++ b/public/icons/close.svg
+@@ -0,0 +1,3 @@
++<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
++<path d="M15 5L5 15M5 5L15 15" stroke="#F9FBFA" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
++</svg>
+diff --git a/public/icons/desejos-filled.svg b/public/icons/desejos-filled.svg
+new file mode 100644
+index 0000000..b28c257
+--- /dev/null
++++ b/public/icons/desejos-filled.svg
+@@ -0,0 +1,3 @@
++<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
++<path d="M15.8333 11.6667C17.075 10.45 18.3333 8.99167 18.3333 7.08333C18.3333 5.86776 17.8505 4.70197 16.9909 3.84243C16.1314 2.98289 14.9656 2.5 13.75 2.5C12.2833 2.5 11.25 2.91667 10 4.16667C8.75 2.91667 7.71667 2.5 6.25 2.5C5.03443 2.5 3.86864 2.98289 3.0091 3.84243C2.14956 4.70197 1.66667 5.86776 1.66667 7.08333C1.66667 9 2.91667 10.4583 4.16667 11.6667L10 17.5L15.8333 11.6667Z" fill="#F0B933" stroke="#F0B933" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
++</svg>
+diff --git a/public/icons/eye-off.svg b/public/icons/eye-off.svg
+new file mode 100644
+index 0000000..667ae90
+--- /dev/null
++++ b/public/icons/eye-off.svg
+@@ -0,0 +1,3 @@
++<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
++<path d="M8.23 4.32A8.1 8.1 0 0 1 10 4.17C15.83 4.17 18.33 10 18.33 10a14.3 14.3 0 0 1-2.06 3.04M5.5 5.5C3 7.06 1.67 10 1.67 10S4.17 15.83 10 15.83a7.9 7.9 0 0 0 4.5-1.33M8.23 8.23a2.5 2.5 0 0 0 3.54 3.54M1.67 1.67l16.66 16.66" stroke="#F9FBFA" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
++</svg>
+diff --git a/public/icons/eye.svg b/public/icons/eye.svg
+new file mode 100644
+index 0000000..9494fd2
+--- /dev/null
++++ b/public/icons/eye.svg
+@@ -0,0 +1,4 @@
++<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
++<path d="M1.66663 10C1.66663 10 4.16663 4.16669 9.99996 4.16669C15.8333 4.16669 18.3333 10 18.3333 10C18.3333 10 15.8333 15.8334 9.99996 15.8334C4.16663 15.8334 1.66663 10 1.66663 10Z" stroke="#F9FBFA" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
++<path d="M10 12.5C11.3807 12.5 12.5 11.3807 12.5 10C12.5 8.61929 11.3807 7.5 10 7.5C8.61929 7.5 7.5 8.61929 7.5 10C7.5 11.3807 8.61929 12.5 10 12.5Z" stroke="#F9FBFA" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
++</svg>
+diff --git a/src/js/home.js b/src/js/home.js
+new file mode 100644
+index 0000000..899de24
+--- /dev/null
++++ b/src/js/home.js
+@@ -0,0 +1,429 @@
++// ==========================================
++// HOME: busca, filtros, ações rápidas e avisos
++// ==========================================
++// Tudo aqui funciona sem servidor: os dados ficam no próprio HTML
++// e o estado (favoritos, carrinho, aviso fechado) fica no navegador.
++
++(function () {
++    "use strict";
++
++    // ------------------------------------------
++    // Armazenamento local (pode falhar em aba anônima)
++    // ------------------------------------------
++    const storage = {
++        get(key, fallback) {
++            try {
++                const value = localStorage.getItem(key);
++                return value === null ? fallback : JSON.parse(value);
++            } catch (e) {
++                return fallback;
++            }
++        },
++        set(key, value) {
++            try {
++                localStorage.setItem(key, JSON.stringify(value));
++            } catch (e) {
++                /* sem armazenamento: o estado vale só nesta visita */
++            }
++        },
++    };
++
++    // Remove acentos e caixa para comparar textos ("acao" encontra "Ação")
++    const normalize = (text) =>
++        text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
++
++    // ------------------------------------------
++    // TOAST com ação (ex.: Desfazer)
++    // ------------------------------------------
++    const toastRegion = document.querySelector("[data-toast-region]");
++    let toastTimer;
++
++    function showToast(message, action) {
++        if (!toastRegion) return;
++        clearTimeout(toastTimer);
++        toastRegion.innerHTML = "";
++
++        const toast = document.createElement("div");
++        toast.className = "iara-toast";
++
++        const icon = document.createElement("span");
++        icon.className = "ui-icon icon-check iara-toast__icon";
++        icon.setAttribute("aria-hidden", "true");
++
++        const text = document.createElement("p");
++        text.className = "iara-toast__text";
++        text.textContent = message;
++
++        toast.append(icon, text);
++
++        if (action) {
++            const button = document.createElement("button");
++            button.type = "button";
++            button.className = "iara-toast__action";
++            button.textContent = action.label;
++            button.addEventListener("click", () => {
++                action.onClick();
++                hideToast();
++            });
++            toast.append(button);
++        }
++
++        const close = document.createElement("button");
++        close.type = "button";
++        close.className = "iara-toast__close";
++        close.setAttribute("aria-label", "Fechar aviso");
++        close.innerHTML = '<span class="ui-icon icon-close" aria-hidden="true"></span>';
++        close.addEventListener("click", hideToast);
++        toast.append(close);
++
++        toastRegion.append(toast);
++        toastTimer = setTimeout(hideToast, 6000);
++    }
++
++    function hideToast() {
++        clearTimeout(toastTimer);
++        if (toastRegion) toastRegion.innerHTML = "";
++    }
++
++    // ------------------------------------------
++    // AVISO DE BOAS-VINDAS (fecha e não volta)
++    // ------------------------------------------
++    const banner = document.querySelector("[data-welcome-banner]");
++    if (banner) {
++        if (storage.get("iara:banner-fechado", false)) {
++            banner.remove();
++        } else {
++            banner.querySelector("[data-dismiss-banner]")?.addEventListener("click", () => {
++                banner.remove();
++                storage.set("iara:banner-fechado", true);
++                showToast("Aviso fechado. O desconto continua valendo quando você criar a conta.", {
++                    label: "Desfazer",
++                    onClick: () => {
++                        storage.set("iara:banner-fechado", false);
++                        location.reload();
++                    },
++                });
++            });
++        }
++    }
++
++    // ------------------------------------------
++    // CARRINHO (contador no topo e na barra inferior)
++    // ------------------------------------------
++    let cart = storage.get("iara:carrinho", []);
++
++    function renderCart() {
++        document.querySelectorAll("[data-cart-count]").forEach((badge) => {
++            badge.textContent = cart.length;
++            badge.hidden = cart.length === 0;
++        });
++        document.querySelectorAll("[data-cart-link]").forEach((link) => {
++            const label = cart.length === 1 ? "1 item" : `${cart.length} itens`;
++            link.setAttribute("aria-label", `Carrinho, ${label}`);
++        });
++        document.querySelectorAll(".game-card").forEach((card) => {
++            const inCart = cart.includes(card.dataset.game);
++            const button = card.querySelector("[data-add-cart]");
++            if (!button) return;
++            button.classList.toggle("is-active", inCart);
++            button.setAttribute("aria-pressed", String(inCart));
++        });
++    }
++
++    function setCart(next) {
++        cart = next;
++        storage.set("iara:carrinho", cart);
++        renderCart();
++    }
++
++    // ------------------------------------------
++    // FAVORITOS
++    // ------------------------------------------
++    let favorites = storage.get("iara:favoritos", []);
++
++    function renderFavorites() {
++        document.querySelectorAll(".game-card").forEach((card) => {
++            const button = card.querySelector("[data-favorite]");
++            if (!button) return;
++            const isFavorite = favorites.includes(card.dataset.game);
++            button.setAttribute("aria-pressed", String(isFavorite));
++            button.classList.toggle("is-active", isFavorite);
++            const icon = button.querySelector(".ui-icon");
++            icon.classList.toggle("icon-desejos", !isFavorite);
++            icon.classList.toggle("icon-desejos-filled", isFavorite);
++        });
++    }
++
++    function setFavorites(next) {
++        favorites = next;
++        storage.set("iara:favoritos", favorites);
++        renderFavorites();
++    }
++
++    // Ações rápidas dos cards
++    document.querySelectorAll(".game-card").forEach((card) => {
++        const id = card.dataset.game;
++        const title = card.querySelector(".game-card__link")?.textContent.trim() ?? "Jogo";
++
++        card.querySelector("[data-favorite]")?.addEventListener("click", () => {
++            const before = [...favorites];
++            if (favorites.includes(id)) {
++                setFavorites(favorites.filter((g) => g !== id));
++                showToast(`${title} saiu da lista de desejos.`, {
++                    label: "Desfazer",
++                    onClick: () => setFavorites(before),
++                });
++            } else {
++                setFavorites([...favorites, id]);
++                showToast(`${title} foi para a lista de desejos.`, {
++                    label: "Desfazer",
++                    onClick: () => setFavorites(before),
++                });
++            }
++        });
++
++        card.querySelector("[data-add-cart]")?.addEventListener("click", () => {
++            const before = [...cart];
++            if (cart.includes(id)) {
++                setCart(cart.filter((g) => g !== id));
++                showToast(`${title} saiu do carrinho.`, {
++                    label: "Desfazer",
++                    onClick: () => setCart(before),
++                });
++            } else {
++                setCart([...cart, id]);
++                showToast(`${title} foi adicionado ao carrinho.`, {
++                    label: "Desfazer",
++                    onClick: () => setCart(before),
++                });
++            }
++        });
++    });
++
++    // Clicar em qualquer parte do card abre o jogo (menos nas ações rápidas)
++    document.querySelectorAll(".game-card").forEach((card) => {
++        card.addEventListener("click", (e) => {
++            if (e.target.closest("button, a")) return;
++            const link = card.querySelector(".game-card__link");
++            if (link && !window.getSelection().toString()) link.click();
++        });
++    });
++
++    renderCart();
++    renderFavorites();
++
++    // ------------------------------------------
++    // FILTROS DA VITRINE
++    // ------------------------------------------
++    const chips = document.querySelectorAll(".filter-chip");
++    const cards = document.querySelectorAll(".games-grid .game-card");
++    const status = document.querySelector("[data-games-status]");
++    const empty = document.querySelector("[data-games-empty]");
++
++    function applyFilter(filter, query) {
++        let visible = 0;
++        const q = query ? normalize(query) : "";
++
++        cards.forEach((card) => {
++            const tags = (card.dataset.tags || "").split(" ");
++            const byFilter =
++                filter === "todos" || card.dataset.genre === filter || tags.includes(filter);
++            const byQuery = !q || normalize(card.textContent).includes(q);
++            const show = byFilter && byQuery;
++            card.hidden = !show;
++            if (show) visible++;
++        });
++
++        chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.filter === filter)));
++
++        if (status) {
++            const suffix = q ? ` para "${query}"` : "";
++            status.textContent = `Mostrando ${visible} de ${cards.length} jogos${suffix}`;
++        }
++        if (empty) empty.hidden = visible > 0;
++    }
++
++    chips.forEach((chip) => chip.addEventListener("click", () => applyFilter(chip.dataset.filter)));
++    document.querySelector("[data-clear-filters]")?.addEventListener("click", () => applyFilter("todos"));
++
++    // Cards de categoria filtram a vitrine em vez de levar a uma página vazia
++    document.querySelectorAll("[data-category-filter]").forEach((link) => {
++        link.addEventListener("click", () => applyFilter(link.dataset.categoryFilter));
++    });
++
++    // ------------------------------------------
++    // BUSCA COM SUGESTÕES
++    // ------------------------------------------
++    const form = document.querySelector("[data-search]");
++    const input = document.getElementById("busca");
++    const list = document.getElementById("busca-sugestoes");
++
++    // Índice montado a partir dos próprios cards e categorias da página
++    const index = [];
++    cards.forEach((card) => {
++        const link = card.querySelector(".game-card__link");
++        index.push({
++            type: "Jogos",
++            label: link.textContent.trim(),
++            detail: card.querySelector(".game-card__studio")?.textContent.trim() ?? "",
++            href: link.getAttribute("href"),
++        });
++    });
++    cards.forEach((card) => {
++        const studio = card.querySelector(".game-card__studio")?.textContent.split("·")[0].trim();
++        if (studio) {
++            index.push({ type: "Estúdios", label: studio, detail: card.querySelector(".game-card__link").textContent.trim(), query: studio });
++        }
++    });
++    document.querySelectorAll("[data-category-filter]").forEach((link) => {
++        index.push({
++            type: "Categorias",
++            label: link.querySelector("h3").textContent.trim(),
++            detail: link.querySelector(".category-card__count")?.textContent.trim() ?? "",
++            filter: link.dataset.categoryFilter,
++        });
++    });
++
++    let activeIndex = -1;
++    let results = [];
++
++    function closeList() {
++        if (!list) return;
++        list.hidden = true;
++        input.setAttribute("aria-expanded", "false");
++        input.removeAttribute("aria-activedescendant");
++        activeIndex = -1;
++    }
++
++    function renderList() {
++        const q = normalize(input.value);
++        list.innerHTML = "";
++        activeIndex = -1;
++
++        if (!q) {
++            closeList();
++            return;
++        }
++
++        results = index.filter((item) => normalize(`${item.label} ${item.detail}`).includes(q)).slice(0, 8);
++
++        if (results.length === 0) {
++            const none = document.createElement("p");
++            none.className = "search-suggestions__empty";
++            none.textContent = `Nenhum resultado para "${input.value}". Tente o nome de um jogo, estúdio ou gênero.`;
++            list.append(none);
++        } else {
++            let lastType = "";
++            results.forEach((item, i) => {
++                if (item.type !== lastType) {
++                    const heading = document.createElement("p");
++                    heading.className = "search-suggestions__group";
++                    heading.setAttribute("role", "presentation");
++                    heading.textContent = item.type;
++                    list.append(heading);
++                    lastType = item.type;
++                }
++                const option = document.createElement("div");
++                option.className = "search-suggestions__item";
++                option.id = `busca-opcao-${i}`;
++                option.setAttribute("role", "option");
++                option.setAttribute("aria-selected", "false");
++                option.innerHTML = `<span class="search-suggestions__label"></span><span class="search-suggestions__detail"></span>`;
++                option.querySelector(".search-suggestions__label").textContent = item.label;
++                option.querySelector(".search-suggestions__detail").textContent = item.detail;
++                option.addEventListener("mousedown", (e) => {
++                    e.preventDefault();
++                    choose(i);
++                });
++                list.append(option);
++            });
++        }
++
++        list.hidden = false;
++        input.setAttribute("aria-expanded", "true");
++    }
++
++    function highlight(i) {
++        const options = list.querySelectorAll("[role=option]");
++        options.forEach((o, n) => o.setAttribute("aria-selected", String(n === i)));
++        activeIndex = i;
++        if (options[i]) {
++            input.setAttribute("aria-activedescendant", options[i].id);
++            options[i].scrollIntoView({ block: "nearest" });
++        }
++    }
++
++    function goToShowcase() {
++        document.getElementById("escolhas")?.scrollIntoView({ behavior: "smooth", block: "start" });
++    }
++
++    function choose(i) {
++        const item = results[i];
++        if (!item) return;
++        closeList();
++        if (item.href) {
++            location.href = item.href;
++        } else if (item.filter) {
++            input.value = "";
++            applyFilter(item.filter);
++            goToShowcase();
++        } else if (item.query) {
++            input.value = item.query;
++            applyFilter("todos", item.query);
++            goToShowcase();
++        }
++    }
++
++    if (form && input && list) {
++        input.addEventListener("input", renderList);
++        input.addEventListener("focus", () => input.value && renderList());
++        input.addEventListener("blur", closeList);
++
++        input.addEventListener("keydown", (e) => {
++            const count = list.querySelectorAll("[role=option]").length;
++            if (e.key === "ArrowDown" && count) {
++                e.preventDefault();
++                highlight((activeIndex + 1) % count);
++            } else if (e.key === "ArrowUp" && count) {
++                e.preventDefault();
++                highlight((activeIndex - 1 + count) % count);
++            } else if (e.key === "Escape") {
++                closeList();
++            }
++        });
++
++        // Enter: abre a sugestão destacada ou filtra a vitrine pelo texto
++        form.addEventListener("submit", (e) => {
++            e.preventDefault();
++            if (activeIndex >= 0) {
++                choose(activeIndex);
++                return;
++            }
++            closeList();
++            applyFilter("todos", input.value);
++            goToShowcase();
++        });
++
++        // Limpar o campo (x do input type=search) mostra tudo de novo
++        input.addEventListener("search", () => {
++            if (!input.value) applyFilter("todos");
++        });
++
++        // Atalho "/" para buscar de qualquer lugar da página
++        document.addEventListener("keydown", (e) => {
++            const tag = document.activeElement?.tagName;
++            if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
++                e.preventDefault();
++                input.focus();
++            }
++        });
++
++        document.querySelectorAll("[data-focus-search]").forEach((link) =>
++            link.addEventListener("click", (e) => {
++                e.preventDefault();
++                window.scrollTo({ top: 0, behavior: "smooth" });
++                input.focus();
++            })
++        );
++    }
++})();
+diff --git a/src/js/validation.js b/src/js/validation.js
+index eaac39c..0ea3f00 100644
+--- a/src/js/validation.js
++++ b/src/js/validation.js
+@@ -1,36 +1,127 @@
++// ==========================================
++// VALIDAÇÃO DOS FORMULÁRIOS (cadastro e login)
++// ==========================================
++// - Cada campo é validado quando a pessoa sai dele, e depois a cada tecla.
++//   Assim ninguém vê erro antes de terminar de digitar.
++// - Os requisitos da senha são marcados enquanto a pessoa digita.
++// - Ao enviar, o foco vai para o primeiro campo com problema.
++// - Com tudo certo, uma confirmação substitui o formulário (sem alert).
++
+ const forms = document.querySelectorAll(".needs-validation");
+ 
++// Regras da senha do cadastro
++const passwordRules = {
++    length: (value) => value.length >= 8,
++    letter: (value) => /[A-Za-zÀ-ÿ]/.test(value),
++    number: (value) => /\d/.test(value),
++};
++
++function updatePasswordRules(input) {
++    const list = document.getElementById(input.getAttribute("aria-describedby"));
++    let allOk = true;
++
++    Object.entries(passwordRules).forEach(([rule, test]) => {
++        const ok = test(input.value);
++        list?.querySelector(`[data-rule="${rule}"]`)?.classList.toggle("is-met", ok);
++        if (!ok) allOk = false;
++    });
++
++    input.setCustomValidity(allOk ? "" : "A senha ainda não cumpre todos os requisitos.");
++}
++
++function showFieldState(input) {
++    const valid = input.checkValidity();
++    input.classList.toggle("is-invalid", !valid);
++    input.classList.toggle("is-valid", valid && input.value !== "");
++    input.setAttribute("aria-invalid", String(!valid));
++}
++
+ forms.forEach((form) => {
++    const fields = form.querySelectorAll("input");
+     const password = form.querySelector("#register-password");
+-    const passwordConfirmation = form.querySelector(
+-        "#register-password-confirm"
+-    );
+-
+-    // Validação personalizada da confirmação de senha
+-    if (password && passwordConfirmation) {
+-        const validatePassword = () => {
+-            if (passwordConfirmation.value !== password.value) {
+-                passwordConfirmation.setCustomValidity(
+-                    "As senhas não coincidem."
+-                );
+-            } else {
+-                passwordConfirmation.setCustomValidity("");
+-            }
+-        };
+-
+-        password.addEventListener("input", validatePassword);
+-        passwordConfirmation.addEventListener("input", validatePassword);
++    const passwordConfirmation = form.querySelector("#register-password-confirm");
++
++    // Confirmação de senha
++    const validateConfirmation = () => {
++        if (!passwordConfirmation) return;
++        passwordConfirmation.setCustomValidity(
++            passwordConfirmation.value !== password.value ? "As senhas não coincidem." : ""
++        );
++    };
++
++    if (password) {
++        updatePasswordRules(password);
++        password.addEventListener("input", () => {
++            updatePasswordRules(password);
++            validateConfirmation();
++            if (passwordConfirmation?.dataset.touched) showFieldState(passwordConfirmation);
++        });
+     }
++    passwordConfirmation?.addEventListener("input", validateConfirmation);
+ 
+-    // Validação ao enviar o formulário
++    // Validação por campo: ao sair do campo e, depois disso, a cada tecla
++    fields.forEach((input) => {
++        input.addEventListener("blur", () => {
++            if (input.value === "" && !form.dataset.submitted) return;
++            input.dataset.touched = "true";
++            showFieldState(input);
++        });
++        input.addEventListener("input", () => {
++            if (input.dataset.touched) showFieldState(input);
++        });
++    });
++
++    // Envio
+     form.addEventListener("submit", (event) => {
+         event.preventDefault();
+         event.stopPropagation();
++        form.dataset.submitted = "true";
+ 
+-        form.classList.add("was-validated");
++        validateConfirmation();
++        fields.forEach((input) => {
++            input.dataset.touched = "true";
++            showFieldState(input);
++        });
+ 
+-        if (form.checkValidity()) {
+-            alert("Tudo certo! Formulário validado com sucesso.");
++        if (!form.checkValidity()) {
++            form.querySelector(":invalid")?.focus();
++            return;
+         }
++
++        showSuccess(form);
++    });
++});
++
++// Confirmação no lugar do formulário
++function showSuccess(form) {
++    const success = document.querySelector("[data-form-success]");
++    if (!success) return;
++
++    const isLogin = form.dataset.form === "login";
++    if (isLogin) {
++        success.querySelector("[data-success-title]").textContent = "Que bom te ver de novo!";
++        success.querySelector("[data-success-text]").textContent =
++            "Você entrou na sua conta. Seus favoritos e o carrinho continuam salvos.";
++        success.querySelector("[data-success-coupon]").hidden = true;
++    }
++
++    document.getElementById("loginTabs")?.setAttribute("hidden", "");
++    document.getElementById("loginTabsContent")?.setAttribute("hidden", "");
++    success.hidden = false;
++    success.focus();
++}
++
++// Mostrar / ocultar senha
++document.querySelectorAll("[data-toggle-password]").forEach((button) => {
++    const input = document.getElementById(button.dataset.togglePassword);
++    const icon = button.querySelector(".ui-icon");
++
++    button.addEventListener("click", () => {
++        const show = input.type === "password";
++        input.type = show ? "text" : "password";
++        button.setAttribute("aria-pressed", String(show));
++        button.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
++        icon.classList.toggle("icon-eye", !show);
++        icon.classList.toggle("icon-eye-off", show);
+     });
+-});
+\ No newline at end of file
++});
+diff --git a/src/scss/base/_login.scss b/src/scss/base/_login.scss
+index 71cd01f..72c2532 100644
+--- a/src/scss/base/_login.scss
++++ b/src/scss/base/_login.scss
+@@ -156,4 +156,144 @@ header{
+     .login-logo {
+         width: 120px;
+     }
+-}
+\ No newline at end of file
++}
++
++// ==========================================
++// VALIDAÇÃO POR CAMPO E CONFIRMAÇÃO
++// ==========================================
++
++// Campo de senha com botão de mostrar/ocultar
++.password-field {
++    position: relative;
++
++    .form-control {
++        padding-right: 5.5rem; // espaço para o botão e o ícone de validação
++        background-position: right 3rem center;
++    }
++
++    // A mensagem de erro fica fora do wrapper; mostra quando o campo é inválido
++    &:has(.is-invalid) ~ .invalid-feedback {
++        display: block;
++    }
++}
++
++.password-toggle {
++    position: absolute;
++    top: 50%;
++    right: 6px;
++    transform: translateY(-50%);
++
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++
++    width: 40px;
++    height: 40px;
++    padding: 0;
++
++    color: var(--text-caption);
++    background: transparent;
++    border: 0;
++    border-radius: 8px;
++
++    &:hover {
++        color: var(--text-title-neutral);
++    }
++}
++
++// Lista de requisitos da senha
++.password-rules {
++    display: flex;
++    flex-wrap: wrap;
++    gap: 4px 16px;
++
++    margin: 8px 0 0;
++    padding: 0;
++    list-style: none;
++
++    li {
++        display: inline-flex;
++        align-items: center;
++        gap: 6px;
++
++        color: var(--text-caption);
++        font-size: var(--font-size-body-xs);
++
++        // Marcador: círculo vazio ou check verde
++        &::before {
++            content: "";
++            width: 14px;
++            height: 14px;
++            border: 1.5px solid currentColor;
++            border-radius: 50%;
++        }
++
++        &.is-met {
++            color: var(--brand-green-400);
++
++            &::before {
++                border: 0;
++                background-color: currentColor;
++                mask: url("../../public/icons/check.svg") center / contain no-repeat;
++                -webkit-mask: url("../../public/icons/check.svg") center / contain no-repeat;
++            }
++        }
++    }
++}
++
++// Requisitos que faltam ficam em vermelho depois que a pessoa sai do campo
++.password-field:has(.is-invalid) ~ .password-rules li:not(.is-met) {
++    color: var(--bs-form-invalid-color);
++}
++
++// Confirmação no lugar do formulário
++.form-success {
++    padding: 32px 24px;
++
++    text-align: center;
++
++    background-color: var(--surface-subtle);
++    border: 1px solid var(--border-default);
++    border-radius: 16px;
++
++    &:focus {
++        outline: none;
++    }
++
++    &[hidden] {
++        display: none;
++    }
++}
++
++.form-success__icon {
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++
++    width: 56px;
++    height: 56px;
++    margin-bottom: 16px;
++
++    color: var(--neutral-gray-950);
++    background-color: var(--brand-green-400);
++    border-radius: 50%;
++
++    .ui-icon {
++        width: 28px;
++        height: 28px;
++    }
++}
++
++.form-success__coupon {
++    display: inline-block;
++    padding: 8px 16px;
++
++    color: var(--text-title-secondary);
++    background-color: var(--opacity-yellow-8);
++    border: 1px dashed var(--action-secondary-default);
++    border-radius: 8px;
++
++    &[hidden] {
++        display: none;
++    }
++}
+diff --git a/src/scss/components/_home-interactions.scss b/src/scss/components/_home-interactions.scss
+new file mode 100644
+index 0000000..518ca60
+--- /dev/null
++++ b/src/scss/components/_home-interactions.scss
+@@ -0,0 +1,539 @@
++// ==========================================
++// HOME REFORMULADA (análise de Cooper, 2014)
++// ==========================================
++// Estados e componentes novos da home: foco visível, selo "Em breve",
++// busca com sugestões, filtros, ações rápidas, toast e navegação inferior.
++
++
++// ==========================================
++// FOCO VISÍVEL (teclado)
++// ==========================================
++
++// Anel amarelo em todo elemento focado pelo teclado.
++// O clique do mouse não mostra o anel (:focus-visible).
++:where(a, button, input, select, textarea, [tabindex]):focus-visible {
++    outline: 2px solid var(--action-secondary-default);
++    outline-offset: 2px;
++}
++
++
++// ==========================================
++// SELO "EM BREVE" (sidebar)
++// ==========================================
++
++.sidebar-badge {
++    margin-left: auto;
++    padding: 1px 6px;
++
++    color: var(--text-caption);
++    background-color: var(--opacity-light-gray-8);
++    border: 1px solid var(--border-default);
++    border-radius: 50px;
++
++    font-size: 10px;
++    font-weight: var(--font-weight-semibold);
++    white-space: nowrap;
++}
++
++// Rótulo de texto para recursos que ainda não existem
++.soon-label {
++    color: var(--text-caption);
++    font-size: var(--font-size-body-xs);
++    font-weight: var(--font-weight-semibold);
++}
++
++
++// ==========================================
++// AVISO DE BOAS-VINDAS
++// ==========================================
++
++.welcome-banner-actions {
++    flex-shrink: 0;
++}
++
++.btn-icon {
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    flex-shrink: 0;
++
++    width: 44px;
++    height: 44px;
++    padding: 0;
++
++    color: var(--text-body);
++    background: transparent;
++    border: 1px solid var(--border-default);
++    border-radius: 50%;
++
++    &:hover {
++        color: var(--text-title-neutral);
++        border-color: var(--border-darker);
++    }
++}
++
++
++// ==========================================
++// BUSCA COM SUGESTÕES
++// ==========================================
++
++.topbar-search-wrap {
++    position: relative;
++    flex: 0 1 520px;
++    min-width: 0;
++    margin: 0;
++
++    .topbar-search {
++        width: 100%;
++    }
++}
++
++.topbar-search-kbd {
++    align-items: center;
++    justify-content: center;
++
++    min-width: 22px;
++    height: 22px;
++    padding: 0 6px;
++
++    color: var(--text-caption);
++    background-color: var(--opacity-light-gray-8);
++    border: 1px solid var(--border-default);
++    border-radius: 6px;
++
++    font-family: var(--font-body);
++    font-size: 12px;
++}
++
++.search-suggestions {
++    position: absolute;
++    top: calc(100% + 8px);
++    left: 0;
++    right: 0;
++    z-index: 1050;
++
++    max-height: 360px;
++    overflow-y: auto;
++    padding: 8px;
++
++    background-color: var(--surface-secondary);
++    border: 1px solid var(--border-dark);
++    border-radius: 16px;
++    box-shadow: 0 16px 40px rgb(0 0 0 / 40%);
++}
++
++.search-suggestions__group {
++    margin: 8px 8px 4px;
++
++    color: var(--text-caption);
++    font-size: 11px;
++    font-weight: var(--font-weight-extrabold);
++    letter-spacing: 0.04em;
++}
++
++.search-suggestions__item {
++    display: flex;
++    flex-direction: column;
++    gap: 2px;
++
++    padding: 8px 12px;
++    border-radius: 8px;
++    cursor: pointer;
++
++    &:hover,
++    &[aria-selected="true"] {
++        background-color: var(--opacity-yellow-16);
++    }
++}
++
++.search-suggestions__label {
++    color: var(--text-title-neutral);
++    font-size: var(--font-size-body-sm);
++    font-weight: var(--font-weight-semibold);
++}
++
++.search-suggestions__detail {
++    color: var(--text-caption);
++    font-size: var(--font-size-body-xs);
++}
++
++.search-suggestions__empty {
++    margin: 0;
++    padding: 12px;
++    color: var(--text-body);
++    font-size: var(--font-size-body-sm);
++}
++
++
++// ==========================================
++// CONTADOR DO CARRINHO
++// ==========================================
++
++.cart-count {
++    position: absolute;
++    top: -4px;
++    right: -4px;
++
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++
++    min-width: 18px;
++    height: 18px;
++    padding: 0 5px;
++
++    color: var(--neutral-gray-950);
++    background-color: var(--action-secondary-default);
++    border-radius: 50px;
++
++    font-size: 11px;
++    font-weight: var(--font-weight-extrabold);
++    line-height: 1;
++
++    &[hidden] {
++        display: none;
++    }
++}
++
++
++// ==========================================
++// FILTROS EM CHIPS
++// ==========================================
++
++.filter-chips {
++    display: flex;
++    gap: 8px;
++    flex-wrap: wrap;
++
++    // No celular os chips rolam para o lado em vez de quebrar linha
++    @media (max-width: 767.98px) {
++        flex-wrap: nowrap;
++        overflow-x: auto;
++        margin-inline: -12px;
++        padding: 2px 12px 6px;
++        scrollbar-width: none;
++    }
++}
++
++.filter-chip {
++    flex-shrink: 0;
++    padding: 8px 16px;
++
++    color: var(--text-body);
++    background-color: transparent;
++    border: 1px solid var(--border-dark);
++    border-radius: 50px;
++
++    font-family: var(--font-body);
++    font-size: var(--font-size-body-sm);
++    font-weight: var(--font-weight-semibold);
++    line-height: 1.3;
++
++    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
++
++    &:hover {
++        color: var(--text-title-neutral);
++        border-color: var(--action-secondary-default);
++    }
++
++    &[aria-pressed="true"] {
++        color: var(--neutral-gray-950);
++        background-color: var(--action-secondary-default);
++        border-color: var(--action-secondary-default);
++    }
++}
++
++.games-empty {
++    border-radius: 16px;
++
++    &[hidden] {
++        display: none !important;
++    }
++}
++
++
++// ==========================================
++// CARD DE JOGO: link, ações rápidas e avaliação
++// ==========================================
++
++.game-card {
++    position: relative;
++
++    &[hidden] {
++        display: none;
++    }
++
++    // Foco no link do título destaca o card inteiro
++    &:has(.game-card__link:focus-visible) {
++        transform: translateY(-4px);
++        border-color: var(--action-primary-default);
++        outline: 2px solid var(--action-secondary-default);
++        outline-offset: 2px;
++    }
++}
++
++.game-card__link {
++    color: inherit;
++    text-decoration: none;
++
++    &:hover {
++        color: inherit;
++    }
++
++    // Área clicável cobre a imagem (padrão "stretched link")
++    &::after {
++        content: "";
++        position: absolute;
++        inset: 0;
++        z-index: 1;
++    }
++
++    &:focus-visible {
++        outline: none;
++    }
++}
++
++// O restante do card (nota, preço) também abre o jogo, via home.js
++.game-card {
++    cursor: pointer;
++}
++
++.game-card__actions {
++    position: absolute;
++    top: 12px;
++    right: 12px;
++    z-index: 2;
++
++    display: flex;
++    gap: 8px;
++}
++
++.game-card__action {
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++
++    width: 40px;
++    height: 40px;
++    padding: 0;
++
++    color: var(--neutral-gray-50);
++    background-color: var(--opacity-dark-gray-80);
++    backdrop-filter: blur(8px);
++    border: 1px solid var(--border-dark);
++    border-radius: 50%;
++
++    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
++
++    .ui-icon {
++        width: 18px;
++        height: 18px;
++    }
++
++    &:hover {
++        color: var(--action-secondary-default);
++        border-color: var(--action-secondary-default);
++    }
++
++    &.is-active {
++        color: var(--action-secondary-default);
++        border-color: var(--action-secondary-default);
++        background-color: var(--opacity-dark-gray-88);
++    }
++}
++
++.game-card__studio {
++    margin: 0;
++    color: var(--text-caption);
++    font-size: var(--font-size-body-xs);
++}
++
++.game-card__rating {
++    flex-wrap: wrap;
++    gap: 6px;
++}
++
++.game-card__stars {
++    display: inline-flex;
++    gap: 2px;
++}
++
++.game-card__score {
++    color: var(--text-title-neutral);
++    font-size: var(--font-size-body-xs);
++    font-weight: var(--font-weight-extrabold);
++}
++
++.game-card__reviews {
++    color: var(--text-caption);
++    font-size: var(--font-size-body-xs);
++}
++
++.category-card__count {
++    margin-top: 4px;
++    padding: 2px 10px;
++
++    color: var(--text-title-secondary);
++    background-color: var(--opacity-yellow-8);
++    border-radius: 50px;
++
++    font-size: var(--font-size-body-xs);
++    font-weight: var(--font-weight-semibold);
++}
++
++
++// ==========================================
++// TOAST
++// ==========================================
++
++.toast-region {
++    position: fixed;
++    right: 24px;
++    bottom: 24px;
++    z-index: 1080;
++
++    @media (max-width: 991.98px) {
++        left: 12px;
++        right: 12px;
++        bottom: 84px; // acima da navegação inferior
++    }
++}
++
++.iara-toast {
++    display: flex;
++    align-items: center;
++    gap: 12px;
++
++    max-width: 440px;
++    padding: 12px 12px 12px 16px;
++
++    color: var(--text-title-neutral);
++    background-color: var(--neutral-gray-800);
++    border: 1px solid var(--border-dark);
++    border-left: 4px solid var(--action-primary-default);
++    border-radius: 12px;
++    box-shadow: 0 16px 40px rgb(0 0 0 / 40%);
++
++    animation: iara-toast-in 0.2s ease-out;
++
++    @media (prefers-reduced-motion: reduce) {
++        animation: none;
++    }
++}
++
++@keyframes iara-toast-in {
++    from {
++        opacity: 0;
++        transform: translateY(8px);
++    }
++}
++
++.iara-toast__icon {
++    color: var(--brand-green-400);
++}
++
++.iara-toast__text {
++    flex: 1;
++    margin: 0;
++    font-size: var(--font-size-body-sm);
++}
++
++.iara-toast__action {
++    padding: 6px 10px;
++
++    color: var(--text-title-secondary);
++    background: transparent;
++    border: 0;
++    border-radius: 8px;
++
++    font-size: var(--font-size-body-sm);
++    font-weight: var(--font-weight-extrabold);
++
++    &:hover {
++        background-color: var(--opacity-yellow-16);
++    }
++}
++
++.iara-toast__close {
++    display: inline-flex;
++    padding: 6px;
++
++    color: var(--text-caption);
++    background: transparent;
++    border: 0;
++    border-radius: 8px;
++
++    &:hover {
++        color: var(--text-title-neutral);
++    }
++}
++
++
++// ==========================================
++// NAVEGAÇÃO INFERIOR (celular)
++// ==========================================
++
++.bottom-nav {
++    position: fixed;
++    left: 0;
++    right: 0;
++    bottom: 0;
++    z-index: 1030;
++
++    display: grid;
++    grid-template-columns: repeat(4, 1fr);
++
++    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
++
++    background-color: var(--surface-secondary);
++    border-top: 1px solid var(--border-default);
++}
++
++.bottom-nav__item {
++    display: flex;
++    flex-direction: column;
++    align-items: center;
++    gap: 4px;
++
++    padding: 6px 4px;
++
++    color: var(--text-caption);
++    text-decoration: none;
++    border-radius: 8px;
++
++    font-size: 12px;
++    font-weight: var(--font-weight-semibold);
++
++    .ui-icon {
++        width: 22px;
++        height: 22px;
++    }
++
++    .cart-count {
++        top: 0;
++        right: calc(50% - 22px);
++    }
++
++    &.active,
++    &:hover {
++        color: var(--text-title-secondary);
++    }
++}
++
++// Espaço para a barra inferior não cobrir o rodapé
++@media (max-width: 991.98px) {
++    body:has(.bottom-nav) {
++        padding-bottom: 72px;
++    }
++}
++
++
++// ==========================================
++// UTILITÁRIO
++// ==========================================
++
++// O HTML já usava .min-w-0, mas a classe não existia.
++// Sem ela, conteúdo com rolagem lateral (chips) alargava a página no celular.
++.min-w-0 {
++    min-width: 0;
++}
+diff --git a/src/scss/components/_sidebar.scss b/src/scss/components/_sidebar.scss
+index 9ff1a21..ea957fc 100644
+--- a/src/scss/components/_sidebar.scss
++++ b/src/scss/components/_sidebar.scss
+@@ -246,6 +246,11 @@ $custom-icons: (
+     suporte: "suporte.svg",
+     menu: "menu.svg",
+     search: "search.svg",
++    close: "close.svg",
++    check: "check.svg",
++    desejos-filled: "desejos-filled.svg",
++    eye: "eye.svg",
++    eye-off: "eye-off.svg",
+ );
+ 
+ @each $name, $file in $custom-icons {
+diff --git a/src/scss/main.scss b/src/scss/main.scss
+index b1dc288..5610466 100644
+--- a/src/scss/main.scss
++++ b/src/scss/main.scss
+@@ -35,6 +35,7 @@
+ @import "components/topbar";
+ @import "components/discount-banner";
+ @import "components/hero";
++@import "components/home-interactions";
+ 
+ 
+ // ==========================================
+-- 
+2.43.0
+
