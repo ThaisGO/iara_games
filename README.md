@@ -20,6 +20,27 @@ A Iara Games é um projeto desenvolvido para um trabalho da [Fiap.com](http://Fi
 - Criação do Logotipo oficial da página, elementos gráficos proprios
 - Reforma total do código-fonte que foi migrado de Tailwind para Bootstrap 
 
+### Sprint 4
+- Home reformulada a partir de uma análise de interação (Cooper, 2014)
+- Busca rápida com sugestões de jogos, estúdios e categorias, que também funciona pelo teclado (setas, Enter, Esc e atalho `/`)
+- Vitrine "Escolhas da Iara" com filtros por gênero e preço, contagem de resultados e aviso quando nenhum jogo é encontrado
+- Cards com estúdio, cidade, nota e número de avaliações, além de botões para favoritar e adicionar ao carrinho, com opção de desfazer
+- Micro-interação de hover e foco nos cards
+- Página de detalhes para cada jogo, com arte, preço, requisitos, avaliações e jogos relacionados
+- Catálogo de exemplo ampliado para 8 jogos
+- Menu lateral com o selo "Em breve" nas seções que ainda não estão disponíveis
+- Barra de navegação inferior no celular
+- Cadastro com validação campo a campo, requisitos da senha e opção de mostrar a senha
+- Favicon com versões para tema claro e escuro
+
+## Páginas
+| Página | Arquivo |
+|--------|---------|
+| Home | `index.html` |
+| Detalhes do jogo | `jogo.html` (Iyá e o círculo da natureza) e `jogo-<nome>.html` para os outros 8 jogos |
+| Cadastro | `login.html` |
+| Em breve | `breve.html` |
+
 ## Público Alvo e Personas
 Pessoas interessadas em jogos digitais que usam plataformas online para descobrir novos games, conhecer lançamentos, pesquisar títulos e acompanhar conteúdos do universo gamer.
 
@@ -40,7 +61,7 @@ incomoda é que “brasileiro” existe como metadado na ficha do produto, mas n
 caminho de descoberta.
 
 ## Identidade Visual
-![Imagem da home do site Iara Games](/public/assets/home.png)
+![Imagem da home do site Iara Games](public/images/home.png)
 
 ## Paleta de Cores e Tipografia
 
@@ -60,6 +81,9 @@ caminho de descoberta.
 - Hierarquia de títulos para indicar a estrutura das informações.
 - Links utilizados para navegação e botões utilizados para ações ou envio de formulários.
 - As imagens recebem textos alternativos descritivos por meio do atributo alt. 
+- Foco visível em links, botões e cards para quem navega pelo teclado.
+- As animações respeitam a preferência do sistema de reduzir movimento (`prefers-reduced-motion`).
+- Itens do menu que ainda não funcionam são marcados com `aria-disabled="true"`.
 
 ### Formulários e Controles
 - Cada campo possui um label associado por meio dos atributos `for` e `id`.
@@ -67,15 +91,32 @@ caminho de descoberta.
 - Mensagens de feedback para orientar o usuário durante o preenchimento.
 - As abas possuem atributos de acessibilidade como `role`, `aria-controls` e `aria-selected`.
 - Ícones decorativos são marcados com `aria-hidden="true"` quando o texto adjacente já comunica a ação.
+- A busca segue o padrão de combobox do ARIA (`role="combobox"` e `aria-activedescendant`), então o leitor de tela anuncia a sugestão destacada.
+- O número de jogos exibidos após um filtro e as confirmações de ações, como "adicionado ao carrinho", são anunciados por leitores de tela (`aria-live`).
 
 ## Tecnologias utilizadas
 - **HTML** → Estrutura moderna com tags semânticas.
 - **Bootstrap 5** → Estilização rápida, responsividade, componentes padronizados e consistentes.
+- **Sass** → Organização dos estilos em arquivos parciais, com os tokens do design system em variáveis.
+- **JavaScript** → Busca, filtros, carrinho, favoritos e validação do cadastro, sem bibliotecas extras.
 - **Iconify** → Icones próprios que ajudam a reforçar a identidade visual.
 - **Google Fonts** → Tipografia personalizada para reforçar identidade visual.
 
+## Como rodar localmente
+O CSS é gerado a partir do Sass e não fica no repositório, então é preciso compilá-lo antes de abrir o site:
+
+```bash
+npm install
+npm run build   # gera build/css/main.css
+```
+
+Depois, abra a pasta com um servidor local (por exemplo, a extensão Live Server do VS Code) e acesse `index.html`. Durante o desenvolvimento, `npm run dev` recompila o CSS a cada alteração.
+
+## Créditos das imagens
+Os jogos, estúdios, preços e avaliações da vitrine são fictícios e servem apenas de exemplo. As artes das páginas de detalhes e as capas dos jogos novos são fotos livres do Wikimedia Commons (licenças CC BY e CC BY-SA). O autor e a licença de cada foto aparecem na legenda da imagem, na página do jogo, e em [public/images/CREDITOS.md](public/images/CREDITOS.md).
+
 ## Deploy
-Para ver o site no ar use o link → [https://iara-games-fiap.vercel.app/](https://iara-games-fiap.vercel.app/)
+Para ver o site no ar use o link → [https://iaragames.vercel.app/](https://iaragames.vercel.app/)
 
 ## Autores
 Esse projeto foi possível graças a uma equipe foda:
